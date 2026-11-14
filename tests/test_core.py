@@ -173,3 +173,39 @@ def test_write_uses_editor_and_falls_back(monkeypatch):
     monkeypatch.setattr(planner.llm, "chat_json", broken_editor)
     p = planner.write(THEMES, [], {}, {"id": "mountain-climb", "idea": "x"})
     assert p["review"]["verdict"] == "kept-draft" and p["title"] == SAMPLE["title"]
+
+
+def test_image_prompt_and_request(monkeypatch, tmp_path):
+    import base64
+    from bot import imagegen
+    prompt = imagegen.panel_prompt(SAMPLE["scenes"][2])
+    assert "mountain" in prompt and "lying flat" in prompt and "No words" in prompt
+    assert "No characters" in imagegen.panel_prompt({"set": "map"})
+    sent = {}
+
+    class Reply:
+        ok, status_code, headers, text = True, 200, {"content-type": "application/json"}, ""
+
+        def json(self):
+            return {"success": True, "result": {"image": base64.b64encode(b"PNGDATA").decode()}}
+
+    def post(url, headers, files, timeout):
+        sent.update(url=url, files=files, auth=headers["Authorization"])
+        return Reply()
+
+    monkeypatch.setattr(imagegen.requests, "post", post)
+    monkeypatch.setattr(imagegen.C, "CF_ACCOUNT_ID", "acc")
+    monkeypatch.setattr(imagegen.C, "CF_API_TOKEN", "tok")
+    out = imagegen.generate(prompt, tmp_path / "p.png", seed=7)
+    assert out.read_bytes() == b"PNGDATA"
+    assert sent["url"].endswith("/accounts/acc/ai/run/@cf/black-forest-labs/flux-2-klein-4b")
+    assert {"prompt", "width", "height", "seed", "input_image_0", "input_image_1", "input_image_2"} <= set(sent["files"])
+    assert "steps" not in sent["files"]
+
+
+def test_reference_pictures_fit_the_limit():
+    from PIL import Image
+    from bot import imagegen
+    for name in imagegen.REFERENCES:
+        w, h = Image.open(ROOT / "assets" / "reference" / name).size
+        assert w < 512 and h < 512   # Cloudflare: reference pictures must be smaller than 512x512

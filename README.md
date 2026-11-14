@@ -1,12 +1,12 @@
-# comedy-bot: Waffle & Crumb
+# comedy-bot: Waffle & Crumbs
 
-Makes and uploads one Short a day: a soft pencil comic about a dog and a cat on a tiny adventure, drawn panel by
+Makes and uploads one Short a day: a crayon-style comic about a dog and a cat on a tiny adventure, drawn panel by
 panel while the dog narrates. Then it learns from how past Shorts did.
 
 **The characters** (names are settings, see Tuning):
 - **Waffle, the dog**, narrates. Adventurous and endlessly optimistic: he makes plans, draws maps and gives
   everything a grand name. Round, floppy dark ears, an eye patch, a red neckerchief.
-- **Crumb, the cat**, is chaos. Untidy, easily distracted, naps at the worst moment, eats the supplies, and is
+- **Crumbs, the cat**, is chaos. Untidy, easily distracted, naps at the worst moment, eats the supplies, and is
   completely unbothered. Grey with a white face, one bent ear, a scruffy tuft and a crooked whisker.
 
 The comedy is the gap between his serious expedition and her chaos; the ending is usually her chaos accidentally
@@ -63,6 +63,13 @@ one can stop the other. If that happens, give this bot its own key.
    (`austin` default; `daniel`, `troy`), `GROQ_MODEL`.
 6. **Actions → daily-short → Run workflow**, tick *test voice* first (robotic voice, doesn't use Orpheus), then
    *dry run* with the real voice. Download the video from the run's artifacts.
+
+## Trying generated pictures (experimental)
+The bot can also ask an image generator for the panels instead of drawing them, using pictures of Waffle and
+Crumbs cut from the channel logo (`assets/reference/`) as the reference so they stay the same. It uses Cloudflare
+Workers AI (FLUX.2), which is free for a daily allowance. To try it: add the secrets `CF_ACCOUNT_ID` and
+`CF_API_TOKEN`, run **Actions -> test-images -> Run workflow**, and download `test-images` from the run's page.
+The daily videos don't use this yet.
 
 ## Run locally (Linux, macOS or WSL; Python 3.12)
 ```bash

@@ -26,6 +26,10 @@ GROQ_API_KEY_2 = _env("GROQ_API_KEY_2", "")   # optional backup, used only when 
 GROQ_MODEL = _env("GROQ_MODEL", "openai/gpt-oss-120b")
 GROQ_FALLBACK_MODEL = _env("GROQ_FALLBACK_MODEL", "qwen/qwen3.8-27b")  # preview model; auto-skipped if gone
 
+# --- Image generator (experimental: panels generated instead of drawn) ---
+CF_ACCOUNT_ID = _env("CF_ACCOUNT_ID", "")
+CF_API_TOKEN = _env("CF_API_TOKEN", "")
+
 # --- Voice: the boyfriend narrates every video, always the same voice ---
 TTS_ENGINE = _env("TTS_ENGINE", "orpheus")    # "espeak" = robotic offline test voice, never uploaded
 ORPHEUS_MODEL = _env("ORPHEUS_MODEL", "canopylabs/orpheus-v1-english")
@@ -41,9 +45,9 @@ TONE_ALIASES = {"serious": "deadpan", "flat": "deadpan", "tired": "deadpan", "ne
 SOUNDS = ["exasperated sigh", "dramatic gasp", "giggling", "dark chuckle"]
 
 # --- Channel ---
-CHANNEL_NAME = _env("CHANNEL_NAME", "Waffle & Crumb")
+CHANNEL_NAME = _env("CHANNEL_NAME", "Waffle & Crumbs")
 DOG_NAME = _env("DOG_NAME", "Waffle")     # the narrator: adventurous, over-prepared, endlessly optimistic
-CAT_NAME = _env("CAT_NAME", "Crumb")      # chaotic and untidy, and somehow always fine
+CAT_NAME = _env("CAT_NAME", "Crumbs")      # chaotic and untidy, and somehow always fine
 CHANNEL_LINE = _env("CHANNEL_LINE", "A dog with a plan. A cat with crumbs. One tiny adventure a day.")
 
 # --- Schedule ---
@@ -62,23 +66,28 @@ MUSIC_VOLUME = float(_env("MUSIC_VOLUME", "0.06"))
 # --- Captions (narration, word by word, under the panel) ---
 CAPTION_SIZE = 96
 CAPTION_MARGIN_V = 430        # px from the bottom: just under the panel, above YouTube's title and buttons
-CAPTION_TEXT = "#2F3035"      # graphite
-CAPTION_OUTLINE = "#F4F4F0"   # paper
+CAPTION_TEXT = "#4A2F22"      # brown crayon
+CAPTION_OUTLINE = "#FFF9EC"   # paper
 GOLD = "#E8590C"              # the word being spoken
 
-# --- Palette: soft graphite on textured paper, with a few pastel-pencil accents ---
-PAPER = "#EFEFEA"             # cool sketchbook paper
-INK = "#3A3B40"               # soft dark graphite for outlines
-G_LIGHT = "#C3C4C6"           # graphite shading, light / mid / dark
-G_MID = "#97999E"
-G_DARK = "#66686F"
-CAT_COAT = "#A4A6AC"          # the cat's soft grey
-SCARF = "#D97862"             # the dog's neckerchief, and the one warm accent
-BLUSH = "#F0A8A2"
-WATER = "#B5CDDC"
-SUN = "#EDD08A"
-LEAF = "#A7C2A0"
-PARCHMENT = "#E6DCC6"
+# --- Palette: brown crayon outlines on cream paper, warm storybook colours ---
+PAPER = "#FBF3E4"             # cream paper; also the white of their fur
+INK = "#5A3A2B"               # brown crayon for outlines and writing
+G_LIGHT = "#CFC6C0"           # warm greys: rocks, clouds, shadows
+G_MID = "#A69D98"
+G_DARK = "#73665F"
+DOG_EAR = "#6E4A3A"           # the dog's brown ears and tail
+DOG_PATCH = "#C39A72"         # his tan eye patch
+CAT_COAT = "#9E9794"          # the cat's warm grey
+SCARF = "#E2553F"             # his red neckerchief
+BLUSH = "#F3A199"
+WATER = "#9CCBEA"
+SKY = "#BFE0F6"
+SUN = "#F6C247"
+LEAF = "#8DB86C"
+GRASS = "#BBDB9B"
+SAND = "#F4DFA6"
+PARCHMENT = "#F3D9A2"
 
 # --- YouTube ---
 YT_CLIENT_ID = _env("YT_CLIENT_ID", "")

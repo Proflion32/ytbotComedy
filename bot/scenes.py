@@ -47,11 +47,12 @@ def _cast(scene: dict, layout: dict) -> dict[str, Critter]:
 
 def build_panel(scene: dict, seed: int, same_set: bool = False) -> Drawing:
     d = Drawing(seed)
-    d.shape(rrect(0, 0, PW, PH, 26), width=7, color=C.G_DARK, wobble=0.8)      # a soft rounded frame
+    d.shape(rrect(0, 0, PW, PH, 26), width=8, color=C.INK, wobble=0.8)      # a soft rounded frame
     kind = scene.get("set") if scene.get("set") in art.SETS else "home"
     if kind == "map":
         art.draw_map(d, scene.get("labels") or [])
         return d
+    art.backdrop(d, kind)
     layout = art.SETS[kind](d)
     d.split, d.split_share = len(d.ops), (0.12 if same_set else 0.35)   # a repeated place is sketched quickly
     cast = _cast(scene, layout)

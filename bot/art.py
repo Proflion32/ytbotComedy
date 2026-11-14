@@ -96,7 +96,7 @@ def draw_critter(d: Drawing, p: Critter, pose="stand", arms="down", expr="neutra
             parts.append(tail)
             white.append(tip)
         else:
-            d.shape(P(capsule((-222, -70), (-262, -116), 15)), fill=C.G_DARK, width=w)
+            d.shape(P(capsule((-222, -70), (-262, -116), 15)), fill=C.DOG_EAR, width=w)
         d.shape(P(merge(*parts)), fill=coat, width=w, inner=[(P(q), C.PAPER) for q in white] if cat else ())
         _head(d, p, expr, w)
         return
@@ -119,7 +119,7 @@ def draw_critter(d: Drawing, p: Critter, pose="stand", arms="down", expr="neutra
         parts.append(tail)
         white.append(tip)
     else:
-        d.shape(P(capsule((-90, -70), (-132, -116), 15)), fill=C.G_DARK, width=w)      # a short happy stump
+        d.shape(P(capsule((-90, -70), (-132, -116), 15)), fill=C.DOG_EAR, width=w)      # a short happy stump
     over = []
     for shoulder, hand in (((-86, -150), back), ((86, -150), front)):
         if hand is None:
@@ -178,9 +178,11 @@ def _cat_tail(at):
 
 
 def _scarf(d, p, w):
-    band = chain(bezier((-92, -168), (0, -128), (92, -168)), bezier((98, -142), (0, -100), (-98, -142)))
-    knot = [(-52, -132), (-84, -74), (-28, -92)]
-    d.shape(p.P(merge(band, knot, soften=4)), fill=C.SCARF, width=w)
+    """A red neckerchief tied at the side: band, knot and two tails."""
+    band = chain(bezier((-94, -170), (0, -128), (94, -170)), bezier((100, -140), (0, -96), (-100, -140)))
+    tails = [[(64, -136), (128, -150), (120, -108)], [(60, -128), (112, -84), (72, -78)]]
+    d.shape(p.P(merge(band, *tails, soften=4)), fill=C.SCARF, width=w)
+    d.shape(p.P(ellipse(64, -130, 17, 15)), fill=C.SCARF, width=w * 0.8)
 
 
 def _head(d, p, expr, w):
@@ -212,14 +214,19 @@ def _head(d, p, expr, w):
         leaf = chain(bezier((hx - 86, hy - 132), (hx - 66, hy - 162), (hx - 40, hy - 150), n=10),
                      bezier((hx - 40, hy - 150), (hx - 62, hy - 126), (hx - 86, hy - 132), n=10))
         d.shape(P(leaf), fill=C.LEAF, width=w * 0.6)                                       # a leaf she picked up
+        for x0, bend, tipx, tipy in ((-8, -30, -30, -176), (6, 10, 14, -186), (18, 46, 50, -170)):   # stray hairs
+            d.line(P(bezier((hx + x0, hy - 130), (hx + bend, hy - 156), (hx + tipx, hy + tipy))), w * 0.5)
+        for side in (-1, 1):                                                               # whiskers
+            d.line(P([(hx + lx + side * 150, hy + 34), (hx + lx + side * 206, hy + 22)]), w * 0.5)
+            d.line(P([(hx + lx + side * 148, hy + 54), (hx + lx + side * 200, hy + 62)]), w * 0.5)
     else:
         d.shape(P(head), fill=C.PAPER, width=w,
-                inner=[(P(ellipse(hx + EYE_DX + lx, hy - 10, 50, 56)), C.G_LIGHT)])        # eye patch
+                inner=[(P(ellipse(hx + EYE_DX + lx, hy - 12, 56, 62)), C.DOG_PATCH)])        # eye patch
         for side in (-1, 1):   # floppy ears
             ear = chain(bezier((hx + side * 78, hy - 112), (hx + side * 150, hy - 132), (hx + side * 176, hy - 50), n=14),
                         bezier((hx + side * 176, hy - 50), (hx + side * 196, hy + 40), (hx + side * 150, hy + 52), n=14),
                         bezier((hx + side * 150, hy + 52), (hx + side * 108, hy + 40), (hx + side * 120, hy - 60), n=14))
-            d.shape(P(ear), fill=C.G_DARK, width=w)
+            d.shape(P(ear), fill=C.DOG_EAR, width=w)
     if blush:
         for side in (-1, 1):
             d.soft(*P([(hx + side * 104 + lx * 0.6, hy + 36)])[0], 34 * p.s, 22 * p.s, C.BLUSH, 0.85)
@@ -469,6 +476,26 @@ def draw_bubble(d: Drawing, text: str, speaker: Critter | None, kind: str = "spe
 
 
 # ---------------- places ----------------
+BACKDROPS = {   # place: (sky or wall colour, ground colour, where the ground starts)
+    "home": ("#F8E4C4", "#EBCB9F", GROUND - 60), "kitchen": ("#FBE9D2", "#E6CBA6", GROUND),
+    "forest": (C.SKY, C.GRASS, GROUND), "beach": (C.SKY, C.SAND, 722), "mountain": (C.SKY, C.GRASS, GROUND),
+    "camp": ("#56628A", "#7FA076", GROUND), "lake": (C.SKY, None, 0), "market": (C.SKY, "#EBD9B8", GROUND),
+    "snow": ("#D7E8F5", None, 0), "rain": ("#C3CCD8", "#B4BBC6", GROUND),
+}
+
+
+def backdrop(d, kind):
+    """Colours the whole panel in: sky or wall above, ground below."""
+    if kind not in BACKDROPS:
+        return
+    sky, ground, gy = BACKDROPS[kind]
+    d.wash(rrect(5, 5, PW - 10, PH - 10, 22), sky, 0.95)
+    if ground:
+        r = 22
+        q = math.pi / 2
+        d.wash(chain([(5, gy), (PW - 5, gy)], ellipse(PW - 5 - r, PH - 5 - r, r, r, 0, q, 8),
+                     ellipse(5 + r, PH - 5 - r, r, r, q, 2 * q, 8)), ground, 0.95, cover=True)
+
 def _ground(d, y=GROUND, wobble=14):
     x = np.linspace(-10, PW + 10, 40)
     d.line(np.column_stack([x, y + wobble * np.sin(x / 150.0)]), LW * 0.8, color=C.G_DARK)
@@ -490,7 +517,7 @@ def _cloud(d, x, y, s=1.0):
 
 
 def _pine(d, x, y, h):
-    d.shape(rrect(x - 12, y - h * 0.18, 24, h * 0.18, 4), fill=C.G_DARK, width=LW * 0.7)
+    d.shape(rrect(x - 12, y - h * 0.18, 24, h * 0.18, 4), fill=C.DOG_EAR, width=LW * 0.7)
     for k in range(3):
         top = y - h + k * h * 0.24
         half = h * (0.2 + k * 0.07)
@@ -505,7 +532,7 @@ def _sun(d, x, y, r=58):
 
 
 def set_home(d):
-    d.shape(rrect(375, 300, 210, 220, 14), fill=C.WATER, width=LW)            # window
+    d.shape(rrect(375, 300, 210, 220, 14), fill=C.SKY, width=LW)            # window
     d.line([(480, 300), (480, 520)], LW * 0.7)
     d.line([(375, 410), (585, 410)], LW * 0.7)
     d.shape(rrect(355, 272, 250, 32, 10), fill=C.G_LIGHT, width=LW * 0.8)      # pelmet
@@ -593,7 +620,7 @@ def set_camp(d):
     d.wash(ellipse(822, 338, 44, 44), C.PAPER)
     for x, y, r in ((120, 330, 13), (330, 300, 9), (560, 350, 12), (680, 300, 8), (230, 400, 8), (900, 440, 9)):
         d.shape(_star(x, y, r), fill=C.SUN, width=LW * 0.4)
-    d.shape([(330, GROUND - 20), (480, 500), (630, GROUND - 20)], fill=C.G_LIGHT, width=LW)        # tent
+    d.shape([(330, GROUND - 20), (480, 500), (630, GROUND - 20)], fill=C.SUN, width=LW)        # tent
     d.shape([(440, GROUND - 20), (480, 640), (520, GROUND - 20)], fill=C.G_DARK, width=LW * 0.8)
     _ground(d)
     return {"ground": GROUND + 14, "xs": (230, 730), "front": _campfire}
@@ -607,8 +634,8 @@ def _campfire(d):
                   bezier((x + 10, y - 150), (x + 76, y - 70), (x + 44, y - 10))), fill=C.SCARF, width=LW * 0.8)
     d.shape(chain(bezier((x - 20, y - 10), (x - 30, y - 50), (x + 4, y - 84)),
                   bezier((x + 4, y - 84), (x + 36, y - 44), (x + 20, y - 10))), fill=C.SUN, width=LW * 0.6)
-    d.shape(capsule((x - 70, y + 6), (x + 60, y - 14), 13), fill=C.G_DARK, width=LW * 0.8)
-    d.shape(capsule((x - 60, y - 14), (x + 70, y + 6), 13), fill=C.G_DARK, width=LW * 0.8)
+    d.shape(capsule((x - 70, y + 6), (x + 60, y - 14), 13), fill=C.DOG_EAR, width=LW * 0.8)
+    d.shape(capsule((x - 60, y - 14), (x + 70, y + 6), 13), fill=C.DOG_EAR, width=LW * 0.8)
 
 
 def set_lake(d):
