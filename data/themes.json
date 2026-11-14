@@ -1,0 +1,173 @@
+{
+  "_note": "Small adventures the dog and cat go on. Each video picks one, preferring ones not used recently and (once there are enough views) ones that have done well. Add, edit or delete freely; 'idea' is a starting point, not a script.",
+  "themes": [
+    {
+      "id": "treasure-map",
+      "idea": "Following a treasure map the dog drew himself"
+    },
+    {
+      "id": "mountain-climb",
+      "idea": "Climbing the 'mountain' (the big hill behind the house)"
+    },
+    {
+      "id": "garden-camping",
+      "idea": "Their first night camping"
+    },
+    {
+      "id": "fishing-trip",
+      "idea": "A fishing trip on the lake"
+    },
+    {
+      "id": "snowman",
+      "idea": "Building the greatest snowman ever"
+    },
+    {
+      "id": "beach-day",
+      "idea": "A first trip to the beach"
+    },
+    {
+      "id": "picnic-bake",
+      "idea": "Baking something for a picnic"
+    },
+    {
+      "id": "stargazing",
+      "idea": "Staying up to see a shooting star"
+    },
+    {
+      "id": "puddle-crossing",
+      "idea": "Crossing an enormous puddle on a rainy day"
+    },
+    {
+      "id": "cave-expedition",
+      "idea": "Exploring a cave that might have a monster in it"
+    },
+    {
+      "id": "market-one-carrot",
+      "idea": "Going to the market to buy exactly one thing"
+    },
+    {
+      "id": "rainy-day-indoors",
+      "idea": "A rainy day: mounting an indoor expedition instead"
+    },
+    {
+      "id": "raft",
+      "idea": "Building a raft to cross the lake"
+    },
+    {
+      "id": "berry-picking",
+      "idea": "Picking berries in the forest for a pie"
+    },
+    {
+      "id": "butterfly",
+      "idea": "Following a butterfly to see where it lives"
+    },
+    {
+      "id": "lost-sock",
+      "idea": "The mystery of the missing sock, somewhere in the cat's mess"
+    },
+    {
+      "id": "spring-clean",
+      "idea": "An expedition to tidy the cat's corner"
+    },
+    {
+      "id": "midnight-snack",
+      "idea": "A secret midnight mission to the kitchen"
+    },
+    {
+      "id": "photo-bird",
+      "idea": "Trying to photograph a rare bird"
+    },
+    {
+      "id": "rainbow-end",
+      "idea": "Finding the end of the rainbow"
+    },
+    {
+      "id": "sunrise",
+      "idea": "Getting up early to watch the sunrise from the hill"
+    },
+    {
+      "id": "pancakes",
+      "idea": "Making breakfast pancakes for an early start"
+    },
+    {
+      "id": "campfire-marshmallows",
+      "idea": "Toasting the perfect marshmallow"
+    },
+    {
+      "id": "message-bottle",
+      "idea": "Sending a message in a bottle from the beach"
+    },
+    {
+      "id": "sledging",
+      "idea": "Sledging down the big snowy hill"
+    },
+    {
+      "id": "packing",
+      "idea": "Packing the bag for a big trip"
+    },
+    {
+      "id": "shortcut",
+      "idea": "Taking the cat's 'shortcut' through the forest"
+    },
+    {
+      "id": "sandcastle",
+      "idea": "Building a sandcastle before the tide comes in"
+    },
+    {
+      "id": "kite",
+      "idea": "Finding the windiest spot on the mountain"
+    },
+    {
+      "id": "flower-for-friend",
+      "idea": "Finding the perfect flower on the mountain"
+    },
+    {
+      "id": "fort",
+      "idea": "Building a blanket fort headquarters at home"
+    },
+    {
+      "id": "scary-noise",
+      "idea": "Investigating a strange noise outside the tent at night"
+    },
+    {
+      "id": "gold-panning",
+      "idea": "Looking for gold in the lake"
+    },
+    {
+      "id": "map-making",
+      "idea": "Drawing a map of everywhere they've been"
+    },
+    {
+      "id": "snow-day-supplies",
+      "idea": "A snow day supply run to the market"
+    },
+    {
+      "id": "umbrella",
+      "idea": "One umbrella, two of them, and a long walk in the rain"
+    },
+    {
+      "id": "echo",
+      "idea": "Discovering the echo in the cave"
+    },
+    {
+      "id": "soup",
+      "idea": "Cooking 'expedition soup' from whatever the cat packed"
+    },
+    {
+      "id": "first-flag",
+      "idea": "Planting their flag somewhere nobody has ever been"
+    },
+    {
+      "id": "nap-spot",
+      "idea": "The cat's quest for the perfect napping spot"
+    },
+    {
+      "id": "yarn-trail",
+      "idea": "Using a ball of yarn so they don't get lost in the forest"
+    },
+    {
+      "id": "lake-monster",
+      "idea": "Looking for the lake monster"
+    }
+  ]
+}

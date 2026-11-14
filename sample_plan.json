@@ -1,0 +1,97 @@
+{
+  "title": "The Great Mountain Expedition",
+  "theme": "mountain-climb",
+  "description": "I packed the map. Crumb packed crumbs.",
+  "tags": [
+    "cute cat and dog",
+    "funny animal comic",
+    "adventure"
+  ],
+  "scenes": [
+    {
+      "set": "home",
+      "dog": {
+        "expr": "excited",
+        "arms": "map"
+      },
+      "cat": {
+        "expr": "sleepy",
+        "pose": "flop",
+        "extra": [
+          "zzz"
+        ]
+      },
+      "bubbles": [
+        {
+          "who": "dog",
+          "text": "Today we climb the mountain!"
+        }
+      ],
+      "narration": "Today, Crumb and I set out to climb the tallest mountain in the world. The hill behind our house.",
+      "tone": "excited"
+    },
+    {
+      "set": "forest",
+      "dog": {
+        "expr": "determined",
+        "arms": "point"
+      },
+      "cat": {
+        "expr": "mischief",
+        "arms": "snack"
+      },
+      "bubbles": [
+        {
+          "who": "cat",
+          "text": "I packed snacks."
+        }
+      ],
+      "narration": "I packed a map, a rope and a flag. Crumb packed one biscuit. And then ate it.",
+      "tone": "deadpan"
+    },
+    {
+      "set": "mountain",
+      "dog": {
+        "expr": "nervous",
+        "arms": "down",
+        "extra": [
+          "sweat"
+        ]
+      },
+      "cat": {
+        "expr": "sleepy",
+        "pose": "flop"
+      },
+      "bubbles": [
+        {
+          "who": "cat",
+          "text": "Carry me."
+        }
+      ],
+      "narration": "Halfway up, disaster. [dramatic gasp] Crumb decided the mountain was a bed.",
+      "tone": "dramatic"
+    },
+    {
+      "set": "mountain",
+      "dog": {
+        "expr": "proud",
+        "arms": "flag"
+      },
+      "cat": {
+        "expr": "proud",
+        "arms": "crossed",
+        "extra": [
+          "sparkle"
+        ]
+      },
+      "bubbles": [
+        {
+          "who": "cat",
+          "text": "We did it."
+        }
+      ],
+      "narration": "So I carried her, the bag, and the flag to the very top. She says we make a great team.",
+      "tone": "warm"
+    }
+  ]
+}

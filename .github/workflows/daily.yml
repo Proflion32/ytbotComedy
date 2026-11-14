@@ -1,0 +1,116 @@
+name: daily-short
+
+on:
+  schedule:
+    # GitHub has been starting scheduled runs about 5 hours late, so these are set early.
+    # Off-the-hour minutes, because the top of each hour is GitHub's busiest (and most delayed) time.
+    # Different minutes from the finance bot so the two don't queue behind each other.
+    - cron: "17 4 * * *"   # main run
+      timezone: "Asia/Singapore"
+    - cron: "17 10 * * *"  # retry: only makes a video if the main run didn't (failed, or GitHub skipped it)
+      timezone: "Asia/Singapore"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Render only, don't upload"
+        type: boolean
+        default: false
+      test_voice:
+        description: "Dry run with a robotic test voice (doesn't use up the daily Orpheus allowance)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # lets the bot commit data/history.json and data/insights.json
+
+concurrency:
+  group: daily-short
+  cancel-in-progress: false
+
+jobs:
+  make-and-upload:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # the latest commit when the job starts, so a retry run sees the history a morning run just saved
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      # The Ubuntu packages ship with the repo (apt-packages/) and are also kept in GitHub's cache,
+      # so a slow Ubuntu mirror can't stall a run.
+      - name: Restore cached system packages
+        id: apt-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/apt-archives
+          key: apt-${{ runner.os }}-${{ hashFiles('.github/workflows/daily.yml') }}
+          restore-keys: apt-${{ runner.os }}-
+
+      - name: System packages (FFmpeg, Cairo for drawing, test voice)
+        timeout-minutes: 15
+        run: |
+          mkdir -p ~/apt-archives/partial
+          cp apt-packages/*.deb ~/apt-archives/ 2>/dev/null || true   # shipped with the repo: nothing to download
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends -o Dir::Cache::Archives="$HOME/apt-archives" \
+            ffmpeg libcairo2-dev pkg-config espeak-ng
+          sudo rm -f ~/apt-archives/lock && sudo chown -R "$USER" ~/apt-archives   # so the cache can save them
+
+      - name: Save system packages for next time (straight away, even if a later step fails)
+        if: steps.apt-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ~/apt-archives
+          key: ${{ steps.apt-cache.outputs.cache-primary-key }}
+
+      - name: Python packages
+        run: pip install -r requirements.txt pytest
+
+      - name: Tests (a broken code change stops here instead of uploading a bad video)
+        run: python -m pytest -q tests
+
+      - name: Make the Short
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}   # optional backup key
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          # optional repo Variables (Settings -> Secrets and variables -> Actions -> Variables)
+          UPLOAD_PRIVACY: ${{ vars.UPLOAD_PRIVACY || 'private' }}
+          ORPHEUS_VOICE: ${{ vars.ORPHEUS_VOICE }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          CHANNEL_NAME: ${{ vars.CHANNEL_NAME }}
+          CHANNEL_LINE: ${{ vars.CHANNEL_LINE }}
+          DOG_NAME: ${{ vars.DOG_NAME }}
+          CAT_NAME: ${{ vars.CAT_NAME }}
+          TTS_ENGINE: ${{ inputs.test_voice && 'espeak' || vars.TTS_ENGINE }}
+        run: python main.py ${{ (inputs.dry_run || inputs.test_voice) && '--dry-run' || '' }} ${{ github.event_name == 'schedule' && '--once-a-day' || '' }}
+
+      - name: Keep the video as a downloadable artifact
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: short-${{ github.run_number }}
+          path: |
+            out/final.mp4
+            out/plan.json
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Save history and insights
+        if: success()
+        run: |
+          git config user.name "comedy-bot"
+          git config user.email "comedy-bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet && exit 0
+          git commit -m "Log upload $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase --autostash && git push && exit 0; sleep 5; done
+          exit 1

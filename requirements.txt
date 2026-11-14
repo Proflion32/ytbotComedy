@@ -1,0 +1,8 @@
+pycairo>=1.26
+requests>=2.31
+numpy>=1.26
+google-api-python-client>=2.120
+google-auth>=2.28
+google-auth-oauthlib>=1.2
+pillow>=10
+shapely>=2.0
