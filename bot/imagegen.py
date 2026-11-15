@@ -18,12 +18,14 @@ KLEIN, DEV = "@cf/black-forest-labs/flux-2-klein-4b", "@cf/black-forest-labs/flu
 REFERENCES = ["waffle.png", "crumbs.png"]     # sent as image 0 and image 1
 
 STYLE = ("A children's storybook illustration drawn in soft wax crayon and watercolour on cream textured paper, "
-         "with thick dark-brown crayon outlines, warm pastel colours and cute chubby characters. "
+         "with thick dark-brown crayon outlines, bright warm pastel colours and cute chubby characters. "
          "Keep exactly the art style and the two characters of the reference images.")
-DOG = ("Waffle the dog (the dog in image 0): a round white puppy with big floppy dark-brown ears, a dark-brown "
-       "patch over one eye, a small black nose, pink cheeks and a red bandana tied round his neck")
+DOG = ("Waffle the dog (the dog in image 0): a round puppy with an all-white body and legs, big floppy dark-brown "
+       "ears, exactly one dark-brown patch covering one eye while the other eye is a plain black dot on white fur, "
+       "a small black nose, pink cheeks, and a red bandana tied round his neck. He wears nothing else: no "
+       "trousers, no shoes, no glasses")
 CAT = ("Crumbs the cat (the cat in image 1): a small scruffy grey cat with a white muzzle and white paws, messy "
-       "tufts of fur on her head, one folded ear, pink inner ears and long whiskers")
+       "tufts of fur on her head, one folded ear, pink inner ears and long whiskers. She wears no clothes")
 ENDING = ("The picture fills the whole square frame right to the edges, with no margin and no border. "
           "No words, no letters, no speech bubbles, no logo.")
 NO_MAP = "He is not holding a map"

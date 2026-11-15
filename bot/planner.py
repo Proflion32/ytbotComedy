@@ -50,7 +50,11 @@ Story rules:
 - It should be funny, not just cute: the comedy is the gap between his serious expedition and her chaos.
   Be specific (what exactly did she pack? what exactly went wrong?). Small stakes, treated as epic.
 - Short and spoken: {MIN_WORDS}-{MAX_WORDS} narration words in total, at most {PANEL_WORDS} per panel, short
-  sentences, the funny word at the end of the sentence. He calls her {C.CAT_NAME}.
+  sentences. He calls her {C.CAT_NAME}.
+- Plain words a child would follow on one hearing. No fancy similes or random comparisons ("like a pickle",
+  "a cloud of nostalgia"): the joke must come from what actually happens, and it must make sense.
+- The last panel's narration is at most 18 words, and its picture shows the payoff clearly enough to get
+  without the words. The narration only describes things the pictures show.
 - Bubbles show what someone SAYS (speech) or THINKS (thought); max {BUBBLE_WORDS} words, max 2 per panel.
   Bubbles and narration must not repeat each other. {C.CAT_NAME}'s lines are short and deadpan.
 - Gentle and family-friendly: nobody gets hurt, nothing scary, no real brands, people, shows or songs.
@@ -85,7 +89,10 @@ Check, and fix in place:
 - Are they in character? He plans and narrates earnestly; she causes the chaos and stays unbothered. If the
   draft is only cute and nothing goes wrong, add the thing that goes wrong.
 - Is there a clear goal in panel 1 and a real payoff in the last panel (a twist, not a summary or a moral)?
-  Is the funniest word at the end of its sentence?
+  Would a viewer understand the ending on one hearing? If the ending relies on a random word or comparison
+  that doesn't follow from the story, replace it with what actually happened, said plainly.
+- Does each narration line match its picture (nothing mentioned that we can't see)? Is the last panel's
+  narration 18 words or fewer?
 - Cut filler; every sentence should be easy to say aloud in one breath. Keep it {MIN_WORDS}-{MAX_WORDS} words.
 - Do bubbles and narration repeat each other? The bubble is what's said; the narration is his take.
 - Gentle: nobody hurt, nothing scary or mean, no real brands or people.
@@ -193,6 +200,8 @@ def problems(plan: dict) -> list[str]:
                 out.append(f"panel {i} bubble is said by the {b['who']}, who isn't in that picture")
         if len(s.get("bubbles") or []) > 2:
             out.append(f"panel {i} has more than 2 bubbles")
+    if scenes and len(_spoken(scenes[-1].get("narration", "")).split()) > 20:
+        out.append("the last panel's narration is too long; land the ending in 18 words or fewer")
     if scenes and not seen_cat:
         out.append("the cat never appears; she should be in most panels")
     if scenes and not MIN_WORDS <= words <= MAX_WORDS:
