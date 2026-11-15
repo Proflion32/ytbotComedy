@@ -48,7 +48,7 @@ def main():
 
     history = load_json(config.HISTORY_FILE, [])
     insights = load_json(config.INSIGHTS_FILE, {})
-    themes = load_json(config.THEMES_FILE, {}).get("themes", [])
+    themes = load_json(config.THEMES_FILE, {}).get("themes", [])   # starter ideas: examples and a backup
     if args.once_a_day and not args.dry_run and any(h.get("date") == today() for h in history):
         print(f"[skip] today's video ({today()}) is already up; nothing to do")
         return
@@ -69,16 +69,19 @@ def main():
             sys.exit(f"could not read plan {args.plan}")
         plan = planner.finalize(raw)
     else:
+        # the AI invents today's adventure itself, shown everything already made; the starter list is the backup
+        fresh = planner.invent_theme(themes, history)
         tried = []
         for attempt in range(3):
             pool = [t for t in themes if t["id"] not in tried] or themes
-            theme = planner.choose_theme(pool, history, insights)
+            theme = fresh if fresh and attempt == 0 else planner.choose_theme(pool, history, insights)
             try:
                 plan = planner.write(themes, history, insights, theme)
                 break
-            except planner.PlanError as e:
+            except Exception as e:   # a script that won't come out clean, or anything unexpected
                 print(f"[plan] '{theme['id']}' didn't work out ({e}); trying another adventure")
                 tried.append(theme["id"])
+                fresh = None
         else:
             sys.exit("[plan] no usable script after three adventures")
     print(f"[plan] {plan['title']}  ({plan.get('theme')}, {len(plan['scenes'])} panels, editor: "
@@ -97,7 +100,18 @@ def main():
                  "the retry run will try again.")
     plan["voice"] = used.pop() if len(used) == 1 else ",".join(sorted(used))
 
-    # 4. the panels, each drawn in time with its narration
+    # 4. the panels: generated pictures if that's switched on and working, otherwise drawn in code
+    ready = plan.get("art") or []          # a saved script can bring its own pictures (for testing)
+    plan["art"] = ready if ready and all(Path(a).exists() for a in ready) else None
+    if not plan["art"] and config.PANEL_ART == "generated":
+        from bot import imagegen
+        try:
+            plan["art"] = imagegen.make_panels(plan, out)
+        except Exception as e:
+            sys.exit(f"[art] the picture generator is unavailable ({e}). No video this run rather than a "
+                     "different-looking one; the retry run will try again.")
+    plan["art_style"] = "generated" if plan["art"] else "drawn"
+    print(f"[art] this video's panels are {plan['art_style']}")
     all_words, clips, audios, t0 = [], [], [], 0.0
     last = len(plan["scenes"]) - 1
     for i, (s, (voice, length, words)) in enumerate(zip(plan["scenes"], voiced)):
@@ -125,6 +139,8 @@ def main():
 
     if args.dry_run:
         return
+    if plan["art_style"] != "generated":
+        sys.exit("[upload] refusing to upload a video without generated pictures; unset the PANEL_ART variable")
     if plan["voice"] != "orpheus":
         sys.exit(f"[upload] refusing to upload a video voiced with '{plan['voice']}' (test voice); "
                  "unset the TTS_ENGINE variable")
@@ -134,10 +150,10 @@ def main():
     vid = youtube.upload(final, plan["title"], plan.get("description", ""), plan.get("tags", []))
     print(f"[upload] https://youtube.com/shorts/{vid} ({config.UPLOAD_PRIVACY})")
     history.append({
-        "date": today(), "video_id": vid, "title": plan["title"], "theme": plan.get("theme"),
+        "date": today(), "video_id": vid, "title": plan["title"], "theme": plan.get("theme"), "idea": plan.get("idea"),
         "main_set": plan.get("main_set"), "n_panels": len(plan["scenes"]), "duration_s": round(t0, 1),
         "length_bucket": "under_25s" if t0 < 25 else "25_40s" if t0 < 40 else "over_40s",
-        "selection_mode": plan.get("selection_mode"), "privacy": config.UPLOAD_PRIVACY, "voice": plan["voice"],
+        "selection_mode": plan.get("selection_mode"), "art_style": plan.get("art_style"), "privacy": config.UPLOAD_PRIVACY, "voice": plan["voice"],
     })
     config.HISTORY_FILE.write_text(json.dumps(history, indent=2, ensure_ascii=False))
 

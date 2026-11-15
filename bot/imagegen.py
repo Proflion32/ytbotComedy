@@ -15,7 +15,7 @@ from . import config
 C = config
 API = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
 KLEIN, DEV = "@cf/black-forest-labs/flux-2-klein-4b", "@cf/black-forest-labs/flux-2-dev"
-REFERENCES = ["waffle.png", "crumbs.png", "both.png"]     # sent as image 0, image 1, image 2
+REFERENCES = ["waffle.png", "crumbs.png"]     # sent as image 0 and image 1
 
 STYLE = ("A children's storybook illustration drawn in soft wax crayon and watercolour on cream textured paper, "
          "with thick dark-brown crayon outlines, warm pastel colours and cute chubby characters. "
@@ -24,7 +24,14 @@ DOG = ("Waffle the dog (the dog in image 0): a round white puppy with big floppy
        "patch over one eye, a small black nose, pink cheeks and a red bandana tied round his neck")
 CAT = ("Crumbs the cat (the cat in image 1): a small scruffy grey cat with a white muzzle and white paws, messy "
        "tufts of fur on her head, one folded ear, pink inner ears and long whiskers")
-ENDING = "Square picture filling the whole frame. No words, no letters, no speech bubbles, no border, no logo."
+ENDING = ("The picture fills the whole square frame right to the edges, with no margin and no border. "
+          "No words, no letters, no speech bubbles, no logo.")
+NO_MAP = "He is not holding a map"
+MARKS = {"sweat": "a sweat drop beside the head", "anger": "a small red anger mark on the head",
+         "zzz": "sleepy z marks floating above", "question": "a question mark floating above",
+         "exclaim": "an exclamation mark floating above", "heart": "a small red heart floating above",
+         "sparkle": "little yellow sparkles around", "music": "a music note floating beside",
+         "dust": "a cloud of dust and mess around the feet"}
 
 PLACES = {
     "home": "inside a cosy living room with a window, a rug and a small messy pile of toys in one corner",
@@ -59,19 +66,79 @@ DOING = {
 
 
 def panel_prompt(scene: dict) -> str:
-    """Turns one panel of a script into a description for the image generator."""
-    kind = scene.get("set")
-    if kind == "map":
-        return f"{STYLE} {PLACES['map']} {ENDING}"
+    """Turns one panel of a script into a description for the image generator: the place and the picture as
+    the script describes them, plus how each character looks (so they stay themselves) and their mood."""
+    place = str(scene.get("place") or "").strip().rstrip(".") or PLACES.get(scene.get("set"), PLACES["home"])
+    picture = str(scene.get("picture") or "").strip().rstrip(".")
     who = []
     for name, look in (("dog", DOG), ("cat", CAT)):
         c = scene.get(name)
         if not isinstance(c, dict):
             continue
-        doing = "lying flat on the tummy" if c.get("pose") == "flop" else DOING.get(c.get("arms"), "standing")
-        who.append(f"{look}, {doing}, looking {FEELINGS.get(c.get('expr'), 'calm')}")
-    side = " Waffle is on the left and Crumbs is on the right, full bodies visible." if len(who) == 2 else ""
-    return f"{STYLE} The scene: {PLACES.get(kind, PLACES['home'])}. {'. '.join(who)}.{side} {ENDING}"
+        line = f"{look}, looking {FEELINGS.get(c.get('expr'), 'calm')}"
+        if name == "dog" and "map" not in picture.lower():
+            line += f". {NO_MAP}"     # the reference picture shows him with one, and it creeps in otherwise
+        who.append(line)
+    if not who:
+        cast = " No animals or characters in this picture."
+    else:
+        cast = " " + ". ".join(who) + "."
+        cast += " Waffle is on the left and Crumbs is on the right, full bodies visible." if len(who) == 2 else ""
+    action = f" What is happening: {picture}." if picture else ""
+    return f"{STYLE} The place: {place}.{cast}{action} {ENDING}"
+
+
+def tidy(path: Path, size: int = 960) -> Path:
+    """Trims any plain paper margin the generator left round the picture and makes it exactly size x size."""
+    import numpy as np
+    from PIL import Image
+    im = Image.open(path).convert("RGB")
+    a = np.asarray(im, float)
+    h, w = a.shape[:2]
+    grey = a.mean(axis=2)
+
+    def margin(lines):   # how many rows/columns from this edge are flat, pale paper
+        n = 0
+        for line in lines[: int(0.14 * len(lines))]:
+            if line.std() < 9 and line.mean() > 215:
+                n += 1
+            else:
+                break
+        return n
+
+    top, bottom = margin(grey), margin(grey[::-1])
+    left, right = margin(grey.T), margin(grey.T[::-1])
+    trim = max(top, bottom, left, right)
+    if trim > 3:
+        trim += 4
+        im = im.crop((trim, trim, w - trim, h - trim))
+    im.resize((size, size), Image.LANCZOS).save(path)
+    return path
+
+
+def make_panels(plan: dict, out_dir: Path) -> list[str]:
+    """One generated picture per panel. Raises if any panel can't be made after three tries: there is no
+    second style to fall back on, so the run stops and the next scheduled run tries again."""
+    import time
+    if not (C.CF_ACCOUNT_ID and C.CF_API_TOKEN):
+        raise RuntimeError("the CF_ACCOUNT_ID and CF_API_TOKEN secrets are not set")
+    seed = sum(map(ord, plan.get("title", ""))) % 100000
+    paths = []
+    for i, scene in enumerate(plan["scenes"]):
+        target, error = out_dir / f"art_{i:02d}.png", None
+        for attempt in range(3):
+            try:
+                generate(panel_prompt(scene), target, seed=seed + i + 1000 * attempt)
+                tidy(target)
+                break
+            except Exception as e:
+                error = e
+                time.sleep(8 * (attempt + 1))
+        else:
+            raise RuntimeError(f"panel {i + 1} couldn't be generated: {error}")
+        paths.append(str(target))
+        print(f"[art] panel {i + 1}/{len(plan['scenes'])} generated")
+    return paths
 
 
 def generate(prompt: str, out: Path, model: str = KLEIN, size: int = 1024, seed: int | None = None,

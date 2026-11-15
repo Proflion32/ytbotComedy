@@ -29,6 +29,9 @@ GROQ_FALLBACK_MODEL = _env("GROQ_FALLBACK_MODEL", "qwen/qwen3.8-27b")  # preview
 # --- Image generator (experimental: panels generated instead of drawn) ---
 CF_ACCOUNT_ID = _env("CF_ACCOUNT_ID", "")
 CF_API_TOKEN = _env("CF_API_TOKEN", "")
+# "generated" = every panel comes from the image generator; if it can't, the run stops (no video that day
+# rather than a different-looking one). "drawn" = the old drawn-in-code look, for offline testing only.
+PANEL_ART = _env("PANEL_ART", "generated")
 
 # --- Voice: the boyfriend narrates every video, always the same voice ---
 TTS_ENGINE = _env("TTS_ENGINE", "orpheus")    # "espeak" = robotic offline test voice, never uploaded

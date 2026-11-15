@@ -28,7 +28,9 @@
         }
       ],
       "narration": "Today, Crumbs and I set out to climb the tallest mountain in the world. The hill behind our house.",
-      "tone": "excited"
+      "tone": "excited",
+      "picture": "Waffle proudly holds up a treasure map while Crumbs sleeps flat on the rug beside a pile of toys.",
+      "place": "a cosy living room with toys on the rug"
     },
     {
       "set": "forest",
@@ -47,7 +49,9 @@
         }
       ],
       "narration": "I packed a map, a rope and a flag. Crumbs packed one biscuit. And then ate it.",
-      "tone": "deadpan"
+      "tone": "deadpan",
+      "picture": "Waffle marches ahead pointing the way while Crumbs follows, munching the only biscuit.",
+      "place": "a sunny pine forest path"
     },
     {
       "set": "mountain",
@@ -69,7 +73,9 @@
         }
       ],
       "narration": "Halfway up, disaster. [dramatic gasp] Crumbs decided the mountain was a bed.",
-      "tone": "dramatic"
+      "tone": "dramatic",
+      "picture": "On the hillside, Crumbs lies flat on the grass refusing to move while Waffle looks back, worried.",
+      "place": "a grassy hillside below a snowy peak"
     },
     {
       "set": "mountain",
@@ -91,7 +97,10 @@
         }
       ],
       "narration": "So I carried her, the bag, and the flag to the very top. She says we make a great team.",
-      "tone": "warm"
+      "tone": "warm",
+      "picture": "At the top of the hill Waffle plants a small red flag, with Crumbs sitting smugly on his back.",
+      "place": "the grassy top of the hill, mountains behind"
     }
-  ]
+  ],
+  "idea": "Climbing the 'mountain' (the big hill behind the house)"
 }

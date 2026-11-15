@@ -187,19 +187,143 @@ def _ease(x):
     return 4 * x ** 3 if x < 0.5 else 1 - (-2 * x + 2) ** 3 / 2
 
 
+class _Speaker:
+    """Where a bubble's tail points when the picture was generated: we only know the dog was asked to be on the
+    left and the cat on the right, so the tail is short and points down on that side."""
+    def __init__(self, who):
+        self.x = PW * (0.3 if who == "dog" else 0.7)
+        self.head_top = 9999
+
+    def head_point(self):
+        return self.x, 0
+
+
+def build_overlay(scene: dict, seed: int) -> Drawing:
+    """What the bot adds on top of a generated picture: the crayon frame and the speech bubbles."""
+    d = Drawing(seed)
+    d.shape(rrect(0, ART_Y, PW, PW, 26), width=8, color=C.INK, wobble=0.8)
+    d.split, d.split_share = len(d.ops), 0.25
+    bubbles = [b for b in (scene.get("bubbles") or []) if b.get("text")][:2]
+    cols = [0 if b.get("who") == "dog" else 1 for b in bubbles]
+    if len(cols) == 2 and cols[0] == cols[1]:
+        cols = [0, 1]
+    for k, b in enumerate(bubbles):
+        art.draw_bubble(d, b["text"], _Speaker(b.get("who")), b.get("kind", "speech"), cols[k], len(bubbles),
+                        top=ART_Y + 26, row=k)
+    return d
+
+
+ART_Y = (PH - PW) // 2          # generated pictures are square; centred in the panel space
+COLOUR_IN_S = 1.0               # how long the crayon takes to colour a generated picture in
+
+
+class _DrawnPanel:
+    """A panel drawn in code, stroke by stroke."""
+    def __init__(self, scene, seed, same, reveal, start):
+        self.d = build_panel(scene, seed, same).finish(reveal, start)
+        self.duration, self._done, self._live = self.d.duration, {}, None
+
+    def frame(self, t, phase):
+        """Returns (layer, pencil tip or None, whether the paper tooth is already baked in)."""
+        if t >= self.duration:
+            if phase not in self._done:
+                self._done[phase] = _toothed(_layer(self.d, 99, phase)[0])
+            return self._done[phase], None, True
+        self._live, tip = _layer(self.d, t, phase, self._live)
+        return self._live, tip, False
+
+
+class _GeneratedPanel:
+    """A generated picture, coloured in by a crayon scribbling across it, then framed and given its bubbles."""
+    def __init__(self, scene, path, seed, reveal, start):
+        from PIL import Image
+        im = Image.open(path).convert("RGB").resize((PW, PW))
+        raw = np.asarray(im)[:, :, ::-1]                                  # BGR for cairo
+        self.pic = cairo.ImageSurface(cairo.FORMAT_RGB24, PW, PW)
+        np.frombuffer(self.pic.get_data(), np.uint8).reshape(PW, self.pic.get_stride() // 4, 4)[:, :, :3] = raw
+        self.pic.mark_dirty()
+        self.start = start
+        self.over = build_overlay(scene, seed).finish(max(reveal - 0.4, 0.6), start + COLOUR_IN_S * 0.7)
+        self.duration = max(self.over.duration, start + COLOUR_IN_S)
+        rows = np.arange(70, PW + 140, 150)                               # the scribble: wide zigzag strokes
+        zig = [(-80 if k % 2 == 0 else PW + 80, y) for k, y in enumerate(rows)]
+        from .sketch import resample
+        self.path = resample([(-80, -40)] + zig, 24)
+        self._done, self._live = {}, None
+
+    def _draw(self, t, phase, surf=None):
+        if surf is None:
+            surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, PW + 2 * PAD, PH + 2 * PAD)
+        ctx = cairo.Context(surf)
+        ctx.set_operator(cairo.OPERATOR_CLEAR)
+        ctx.paint()
+        ctx.set_operator(cairo.OPERATOR_OVER)
+        ctx.translate(PAD, PAD)
+        q = min(max((t - self.start) / COLOUR_IN_S, 0.0), 1.0)
+        tip = None
+        if q > 0:
+            ctx.save()
+            _rounded(ctx, 0, ART_Y, PW, PW, 26)
+            ctx.clip()
+            if q >= 1:
+                ctx.set_source_surface(self.pic, 0, ART_Y)
+                ctx.paint()
+            else:
+                k = max(int(q * len(self.path)), 2)
+                ctx.push_group()
+                ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+                ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+                ctx.set_line_width(215)
+                ctx.move_to(self.path[0][0], self.path[0][1] + ART_Y)
+                for px, py in self.path[1:k]:
+                    ctx.line_to(px, py + ART_Y)
+                ctx.stroke()
+                mask = ctx.pop_group()
+                ctx.set_source_surface(self.pic, 0, ART_Y)
+                ctx.mask(mask)
+                tx, ty = self.path[k - 1]
+                tip = (min(max(tx, 20), PW - 20), min(ty + ART_Y, ART_Y + PW - 10))
+            ctx.restore()
+        tip = self.over.draw(ctx, t, phase) or tip
+        return surf, tip
+
+    def frame(self, t, phase):
+        if t >= self.duration:
+            if phase not in self._done:
+                self._done[phase] = self._draw(99, phase)[0]
+            return self._done[phase], None, True
+        self._live, tip = self._draw(t, phase, self._live)
+        return self._live, tip, True
+
+
+def _rounded(ctx, x, y, w, h, r):
+    ctx.new_sub_path()
+    ctx.arc(x + w - r, y + r, r, -math.pi / 2, 0)
+    ctx.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+    ctx.arc(x + r, y + h - r, r, math.pi / 2, math.pi)
+    ctx.arc(x + r, y + r, r, math.pi, 1.5 * math.pi)
+    ctx.close_path()
+
+
+def _panel(plan, i, seed, reveal, start):
+    scenes = plan["scenes"]
+    pictures = plan.get("art") or []
+    if i < len(pictures) and pictures[i]:
+        return _GeneratedPanel(scenes[i], pictures[i], seed + i, reveal, start)
+    same = i > 0 and scenes[i - 1].get("set") == scenes[i].get("set")
+    return _DrawnPanel(scenes[i], seed + i, same, reveal, start)
+
+
 def render(plan: dict, i: int, dur: float, out_dir: Path) -> Path:
     """Renders scene i as its own mp4 of exactly `dur` seconds (no audio)."""
     paper = _assets()["paper"]
-    scenes = plan["scenes"]
     seed = zlib.crc32(plan.get("title", "").encode()) % 997
     reveal = min(max(0.3 * dur, 1.1), 1.8)
     start = SLIDE_S * 0.4 if i else 0.25
-    same = i > 0 and scenes[i - 1].get("set") == scenes[i].get("set")
-    panel = build_panel(scenes[i], seed + i, same).finish(reveal, start)
-    prev = _toothed(_layer(build_panel(scenes[i - 1], seed + i - 1).finish(1, 0), 99, 0)[0]) if i else None
+    panel = _panel(plan, i, seed, reveal, start)
+    prev = _panel(plan, i - 1, seed, 1, 0).frame(99, 0)[0] if i else None
     header = build_header(plan.get("header") or plan.get("title", "")).finish(0.9 if i == 0 else 0.01, 0)
     header_done = _snapshot_header(header)
-    boil, live = {}, None
 
     n = int(round(dur * C.FPS))
     tmp = out_dir / f"scene_{i:02d}.part.mp4"
@@ -219,14 +343,8 @@ def render(plan: dict, i: int, dur: float, out_dir: Path) -> Path:
         y_cur = PANEL_Y + (1 - e) * (PH + GAP)
         if prev is not None and e < 1:
             _put(ctx, prev, PANEL_Y - e * (PH + GAP))
-        tip = None
-        if t >= panel.duration:   # fully drawn: three cached wobbles, cycled
-            if phase not in boil:
-                boil[phase] = _toothed(_layer(panel, 99, phase)[0])
-            _put(ctx, boil[phase], y_cur)
-        else:
-            live, tip = _layer(panel, t, phase, live)
-            _put(ctx, live, y_cur, toothed=False)
+        layer, tip, baked = panel.frame(t, phase)
+        _put(ctx, layer, y_cur, toothed=baked)
         # the header sits on its own strip of paper, above the scrolling page
         ctx.save()
         ctx.rectangle(0, 0, C.WIDTH, HEADER_TOP + HEADER_H + 10)

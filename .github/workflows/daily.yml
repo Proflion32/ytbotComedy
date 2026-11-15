@@ -79,6 +79,9 @@ jobs:
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}   # optional backup key
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}   # the picture generator (required)
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          PANEL_ART: ${{ vars.PANEL_ART }}              # leave unset; "drawn" is for offline testing and is never uploaded
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

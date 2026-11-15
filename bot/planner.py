@@ -37,7 +37,7 @@ CHARACTERS = f"""THE TWO CHARACTERS (keep them consistent in every story):
   distracted, naps at the worst moment, eats the supplies, knocks things over, has total confidence and zero
   plan. She is unbothered by everything, speaks in short dry lines, and things somehow work out for her."""
 
-SYSTEM = f"""You write "{C.CHANNEL_NAME}", a Shorts channel of soft pencil comics about a dog and a cat who go on
+SYSTEM = f"""You write "{C.CHANNEL_NAME}", a Shorts channel of storybook comics about a dog and a cat who go on
 tiny adventures together. The dog narrates in first person, like a diary of the expedition.
 
 {CHARACTERS}
@@ -54,18 +54,17 @@ Story rules:
 - Bubbles show what someone SAYS (speech) or THINKS (thought); max {BUBBLE_WORDS} words, max 2 per panel.
   Bubbles and narration must not repeat each other. {C.CAT_NAME}'s lines are short and deadpan.
 - Gentle and family-friendly: nobody gets hurt, nothing scary, no real brands, people, shows or songs.
-- The pictures must match the words: choose expressions, poses and props that act out each panel.
+- Go anywhere: the adventure can happen in any place you can imagine (a lighthouse, a train, the moon made of
+  cheese in a daydream, under the sofa). Don't change place every panel.
 
-Drawing vocabulary (use ONLY these values):
-- set (where the panel happens): {", ".join(SETS)}. Move between places as the adventure moves, but don't
-  change place every panel. "lake" puts them in a little boat. "camp" has a tent and campfire at night.
-  "map" is a close-up of {C.DOG_NAME}'s hand-drawn map instead of the characters: give "labels": up to 3 short
-  labels (max {LABEL_WORDS} words each) in route order, e.g. ["Home", "Scary pond", "Treasure"].
-- dog / cat: {{"expr": ..., "arms": ..., "pose": "stand"|"flop", "extra": [...], "look": "auto"|"front"|"away"}}
-  or null if they're not in the panel. "flop" = lying flat on their tummy (napping, exhausted, refusing to move).
-  expr: {", ".join(EXPRESSIONS)}
-  arms (a paw gesture, or something they're holding): {", ".join(ARMS)}
-  extra (0-2 reaction marks): {", ".join(art.EXTRAS)} ("dust" = a cloud of mess around them)
+For each panel, describe the picture for the illustrator:
+- place: where it happens, in a few words (max 12), e.g. "a windy clifftop beside an old lighthouse".
+- picture: one sentence (8-30 words) saying exactly what we SEE: who is doing what, with which objects. Concrete
+  and visual. No dialogue and no written words, signs or labels (the illustrator can't write).
+  Example: "{C.DOG_NAME} proudly holds up a map while {C.CAT_NAME} sleeps face-down on the rug, a half-eaten
+  biscuit beside her."
+- dog / cat: how each one looks in this panel, one of: {", ".join(EXPRESSIONS)}. Use null for one who isn't in
+  the picture (for a close-up of an object, both are null).
 - tone (how he reads the panel): {", ".join(C.TONES)}
 - You may put ONE sound in the whole script, inside the narration, exactly as written: {", ".join(f"[{s}]" for s in C.SOUNDS)}
 
@@ -73,10 +72,10 @@ Return JSON:
 {{"title": "the adventure's name, under 50 characters, e.g. 'The Great Puddle Crossing'",
   "description": "one funny line for the YouTube description",
   "tags": ["5-8 search tags"],
-  "scenes": [{{"set": "...", "dog": {{...}}, "cat": {{...}}, "bubbles": [{{"who": "cat", "kind": "speech",
-  "text": "..."}}], "narration": "...", "tone": "..."}}]}}"""
+  "scenes": [{{"place": "...", "picture": "...", "dog": "excited", "cat": "sleepy", "bubbles": [{{"who": "cat",
+  "kind": "speech", "text": "..."}}], "narration": "...", "tone": "..."}}]}}"""
 
-EDITOR = f"""You are the story editor of "{C.CHANNEL_NAME}", a family-friendly Shorts channel of soft pencil comics
+EDITOR = f"""You are the story editor of "{C.CHANNEL_NAME}", a family-friendly Shorts channel of storybook comics
 about a dog and a cat on tiny adventures, narrated by the dog. You get a draft script. Make it funnier and
 tighter, then return it in the same JSON format.
 
@@ -90,11 +89,45 @@ Check, and fix in place:
 - Cut filler; every sentence should be easy to say aloud in one breath. Keep it {MIN_WORDS}-{MAX_WORDS} words.
 - Do bubbles and narration repeat each other? The bubble is what's said; the narration is his take.
 - Gentle: nobody hurt, nothing scary or mean, no real brands or people.
-- Pictures: do the expressions, poses, props and reaction marks act out each panel? Use only these values.
-  sets: {", ".join(SETS)} | expr: {", ".join(EXPRESSIONS)} | arms: {", ".join(ARMS)}
-  pose: stand, flop | extra: {", ".join(art.EXTRAS)} | tone: {", ".join(C.TONES)}
+- Pictures: does each "picture" sentence show the same moment as its narration, concretely, with no written
+  words? Do the dog's and cat's looks fit? Any place is allowed. Looks must be one of:
+  {", ".join(EXPRESSIONS)} (or null if not in the picture). tone: {", ".join(C.TONES)}
 
 Return {{"verdict": "kept" | "improved", "notes": "one line on what you changed", "plan": {{...the full script...}}}}"""
+
+
+IDEAS = f"""You come up with adventures for "{C.CHANNEL_NAME}", a comic about a dog and a cat on tiny adventures.
+
+{CHARACTERS}
+
+Invent ONE new adventure idea: a small goal that can be treated as an epic expedition and that gives the cat
+room to cause chaos. Anything and anywhere is allowed, everyday or imaginary, as long as it is gentle and
+family-friendly with no real brands or people. It must be clearly different from everything already made
+(listed by the user): a different goal AND a different kind of place from the most recent ones.
+
+Return JSON: {{"id": "two-or-three-words-with-hyphens", "idea": "the adventure in one line, 5-14 words"}}"""
+
+
+def invent_theme(themes: list[dict], history: list[dict]) -> dict | None:
+    """Asks the AI for a brand-new adventure idea, shown everything already made so it doesn't repeat.
+    Returns None if it can't produce a usable one (then an unused idea from the starter list is used)."""
+    made = [f"{h.get('idea') or h.get('theme')} ({h.get('title')})" for h in history][-150:]
+    examples = "; ".join(t["idea"] for t in random.sample(themes, min(6, len(themes))))
+    try:
+        out = llm.chat_json(IDEAS, f"Already made: {'; '.join(made) or 'nothing yet'}\n"
+                                   f"Examples of the kind of idea (don't reuse these): {examples}", temperature=1.0)
+    except Exception as e:
+        print(f"[plan] couldn't invent a new adventure ({e}); using one from the starter list")
+        return None
+    idea = " ".join(str(out.get("idea", "")).split())
+    slug = re.sub(r"[^a-z0-9]+", "-", str(out.get("id", "")).lower()).strip("-")[:40]
+    taken = {h.get("theme") for h in history} | {str(h.get("idea", "")).lower() for h in history}
+    if not 4 <= len(idea.split()) <= 18 or not slug or HARSH.search(idea) or idea.lower() in taken:
+        print("[plan] the invented adventure wasn't usable; using one from the starter list")
+        return None
+    if slug in taken or slug in {t["id"] for t in themes}:
+        slug = f"{slug}-{len(history) + 1}"
+    return {"id": slug, "idea": idea, "made_by": "bot", "selection_mode": "invented"}
 
 
 # ---------------- choosing today's adventure ----------------
@@ -148,20 +181,16 @@ def problems(plan: dict) -> list[str]:
             out.append(f"panel {i} has no narration")
         if n > PANEL_WORDS:
             out.append(f"panel {i} narration is {n} words (max {PANEL_WORDS})")
-        if s.get("set") not in SETS:
-            out.append(f"panel {i} set '{s.get('set')}' isn't one of {SETS}")
-        if s.get("set") == "map":
-            for label in s.get("labels") or []:
-                if len(str(label).split()) > LABEL_WORDS:
-                    out.append(f"panel {i} map label '{label}' is over {LABEL_WORDS} words")
-        elif not any(isinstance(s.get(w), dict) for w in CAST):
-            out.append(f"panel {i} has nobody in it")
+        if not str(s.get("place") or "").strip():
+            out.append(f"panel {i} has no place")
+        if not 5 <= len(str(s.get("picture") or "").split()) <= 40:
+            out.append(f"panel {i} needs a 'picture' sentence of 8-30 words saying what we see")
         seen_cat = seen_cat or isinstance(s.get("cat"), dict)
         for b in s.get("bubbles") or []:
             if len(str(b.get("text", "")).split()) > BUBBLE_WORDS:
                 out.append(f"panel {i} bubble '{b.get('text')}' is over {BUBBLE_WORDS} words")
             if b.get("who") in CAST and not isinstance(s.get(b["who"]), dict):
-                out.append(f"panel {i} bubble is said by the {b['who']}, who isn't drawn in that panel")
+                out.append(f"panel {i} bubble is said by the {b['who']}, who isn't in that picture")
         if len(s.get("bubbles") or []) > 2:
             out.append(f"panel {i} has more than 2 bubbles")
     if scenes and not seen_cat:
@@ -175,6 +204,20 @@ def problems(plan: dict) -> list[str]:
     if m:
         out.append(f"'{m.group(0)}' is too harsh for this channel; keep it gentle")
     return out
+
+
+def guess_set(place: str) -> str:
+    """The built-in place closest to a free description."""
+    words = place.lower()
+    for key, hints in (("kitchen", ("kitchen", "cook", "bak")), ("forest", ("forest", "wood", "tree", "garden", "park")),
+                       ("beach", ("beach", "sea", "shore", "sand", "cliff", "lighthouse")),
+                       ("mountain", ("mountain", "hill", "peak", "summit")), ("camp", ("camp", "tent", "night", "star")),
+                       ("lake", ("lake", "boat", "river", "pond", "raft")), ("market", ("market", "shop", "street", "town")),
+                       ("snow", ("snow", "ice", "winter")), ("rain", ("rain", "storm", "puddle")),
+                       ("cave", ("cave", "tunnel", "under"))):
+        if any(h in words for h in hints):
+            return key
+    return "home"
 
 
 def _spoken(text: str) -> str:
@@ -191,25 +234,26 @@ def _clean(plan: dict) -> dict:
                                 lambda m: m.group(0) if m.group(1).strip().lower() in C.SOUNDS else "",
                                 str(s.get("narration", ""))).strip()
         s["narration"] = re.sub(r"\s{2,}", " ", s["narration"])
+        s["picture"] = " ".join(str(s.get("picture") or "").split()[:40])
+        s["place"] = " ".join(str(s.get("place") or "").split()[:16])
+        s["set"] = guess_set(s["place"])       # the nearest built-in place: only used by the offline drawn mode
         for who in CAST:
             c = s.get(who)
-            if not isinstance(c, dict) or s.get("set") == "map":
+            if isinstance(c, str) and c.strip().lower() not in ("", "null", "none"):
+                c = {"expr": c.strip().lower()}
+            if not isinstance(c, dict):
                 s[who] = None
                 continue
             c["expr"] = c.get("expr") if c.get("expr") in art.EXPRESSIONS else "neutral"
             c["arms"] = c.get("arms") if c.get("arms") in art.ARMS else "down"
-            c["pose"] = c.get("pose") if c.get("pose") in art.POSES else "stand"
-            if s.get("set") == "lake":
-                c["pose"] = "stand"          # nobody lies down in the boat
+            c["pose"] = "flop" if c.get("pose") == "flop" or (c["expr"] == "sleepy" and not c.get("pose")) else "stand"
             c["extra"] = [e for e in (c.get("extra") or []) if e in art.EXTRAS][:2]
             c["look"] = c.get("look") if c.get("look") in art.LOOKS else "auto"
+            s[who] = c
         s["bubbles"] = [{"who": b.get("who") if b.get("who") in CAST else "cat",
                          "kind": "thought" if b.get("kind") == "thought" else "speech",
                          "text": str(b.get("text", "")).strip()}
                         for b in (s.get("bubbles") or []) if isinstance(b, dict) and b.get("text")]
-        if s.get("set") == "map":
-            s["bubbles"] = []
-            s["labels"] = [str(x).strip() for x in (s.get("labels") or []) if str(x).strip()][:3]
     plan["header"] = str(plan.get("header") or plan.get("title") or "").strip()
     return plan
 
@@ -251,6 +295,7 @@ def finalize(plan: dict, theme: dict | None = None, review: dict | None = None) 
     if issues:
         raise PlanError("; ".join(issues))
     plan["theme"] = (theme or {}).get("id", plan.get("theme"))
+    plan["idea"] = (theme or {}).get("idea", plan.get("idea"))
     plan["selection_mode"] = (theme or {}).get("selection_mode", "manual")
     plan["review"] = review or {}
     sets = [s["set"] for s in plan["scenes"]]

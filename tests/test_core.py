@@ -27,10 +27,10 @@ def test_finalize_adds_metadata():
     (lambda p: p.update(title=""), "no title"),
     (lambda p: p.update(scenes=p["scenes"][:3]), "panels"),
     (lambda p: p["scenes"][0].update(narration=""), "no narration"),
-    (lambda p: p["scenes"][0].update(set="castle"), "isn't one of"),
+    (lambda p: p["scenes"][0].update(place=""), "no place"),
+    (lambda p: p["scenes"][0].update(picture="A dog."), "'picture' sentence"),
     (lambda p: p["scenes"][0]["bubbles"][0].update(text="one two three four five six seven eight nine ten"),
      "over 9 words"),
-    (lambda p: p["scenes"][0].update(dog=None, cat=None), "nobody"),
     (lambda p: p["scenes"][1].update(narration="Crumb is so stupid about snacks."), "too harsh"),
     (lambda p: [s.update(cat=None, bubbles=[]) for s in p["scenes"]], "cat never appears"),
 ])
@@ -43,7 +43,7 @@ def test_problems_catch_mistakes(change, expected):
 def test_bubble_from_someone_not_drawn():
     p = copy.deepcopy(SAMPLE)
     p["scenes"][1]["cat"] = None
-    assert any("isn't drawn" in x for x in planner.problems(p))
+    assert any("isn't in that picture" in x for x in planner.problems(p))
 
 
 def test_clean_repairs_small_slips():
@@ -59,22 +59,16 @@ def test_clean_repairs_small_slips():
     assert s["narration"] == "Today we climb. [exasperated sigh] The hill."
 
 
-def test_map_panel_has_labels_and_no_cast():
+def test_any_place_is_allowed_and_looks_can_be_plain_words():
     p = copy.deepcopy(SAMPLE)
-    p["scenes"][0].update(set="map", labels=["Home", "Scary pond", "Treasure", "Extra"])
+    p["scenes"][0].update(place="the top deck of a rattling old tram", dog="excited", cat="null")
+    p["scenes"][0]["bubbles"] = []
+    p["scenes"][1].update(place="a moonlit lighthouse on a cliff", dog=None, cat=None, bubbles=[])   # an object close-up
     planner._clean(p)
-    s = p["scenes"][0]
-    assert s["dog"] is None and s["cat"] is None and s["labels"] == ["Home", "Scary pond", "Treasure"]
     assert planner.problems(p) == []
-    s["labels"] = ["A very long label indeed"]
-    assert any("map label" in x for x in planner.problems(p))
-
-
-def test_nobody_flops_in_the_boat():
-    p = copy.deepcopy(SAMPLE)
-    p["scenes"][2]["set"] = "lake"
-    planner._clean(p)
-    assert p["scenes"][2]["cat"]["pose"] == "stand"
+    assert p["scenes"][0]["dog"]["expr"] == "excited" and p["scenes"][0]["cat"] is None
+    assert p["scenes"][1]["set"] == "beach"            # nearest built-in place, for the offline drawn mode only
+    assert planner.guess_set("inside a giant teapot") == "home"
 
 
 def test_one_sound_only():
@@ -179,8 +173,13 @@ def test_image_prompt_and_request(monkeypatch, tmp_path):
     import base64
     from bot import imagegen
     prompt = imagegen.panel_prompt(SAMPLE["scenes"][2])
-    assert "mountain" in prompt and "lying flat" in prompt and "No words" in prompt
-    assert "No characters" in imagegen.panel_prompt({"set": "map"})
+    assert "hillside" in prompt and "refusing to move" in prompt and "No words" in prompt
+    assert "not holding a map" in prompt                       # the logo's map mustn't creep into every panel
+    with_map = imagegen.panel_prompt(SAMPLE["scenes"][0])
+    assert "not holding a map" not in with_map
+    anywhere = imagegen.panel_prompt({"place": "the top deck of an old tram", "picture": "A lone ticket on a seat",
+                                      "dog": None, "cat": None})
+    assert "top deck of an old tram" in anywhere and "No animals" in anywhere and "Waffle the dog" not in anywhere
     sent = {}
 
     class Reply:
@@ -199,7 +198,7 @@ def test_image_prompt_and_request(monkeypatch, tmp_path):
     out = imagegen.generate(prompt, tmp_path / "p.png", seed=7)
     assert out.read_bytes() == b"PNGDATA"
     assert sent["url"].endswith("/accounts/acc/ai/run/@cf/black-forest-labs/flux-2-klein-4b")
-    assert {"prompt", "width", "height", "seed", "input_image_0", "input_image_1", "input_image_2"} <= set(sent["files"])
+    assert {"prompt", "width", "height", "seed", "input_image_0", "input_image_1"} <= set(sent["files"])
     assert "steps" not in sent["files"]
 
 
@@ -209,3 +208,63 @@ def test_reference_pictures_fit_the_limit():
     for name in imagegen.REFERENCES:
         w, h = Image.open(ROOT / "assets" / "reference" / name).size
         assert w < 512 and h < 512   # Cloudflare: reference pictures must be smaller than 512x512
+
+
+def test_no_fallback_when_pictures_fail(monkeypatch, tmp_path):
+    """If a panel can't be generated the run must stop, not quietly switch to another look."""
+    from bot import imagegen
+    calls = []
+
+    def boom(*a, **k):
+        calls.append(1)
+        raise RuntimeError("daily allowance used up")
+
+    monkeypatch.setattr(imagegen, "generate", boom)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    monkeypatch.setattr(imagegen.C, "CF_ACCOUNT_ID", "acc")
+    monkeypatch.setattr(imagegen.C, "CF_API_TOKEN", "tok")
+    with pytest.raises(RuntimeError, match="panel 1 couldn't be generated"):
+        imagegen.make_panels(planner.finalize(copy.deepcopy(SAMPLE)), tmp_path)
+    assert len(calls) == 3
+
+
+def test_generated_panel_renders_with_bubbles(tmp_path):
+    from PIL import Image
+    from bot import imagegen
+    pic = tmp_path / "art.png"
+    im = Image.new("RGB", (1024, 1024), (250, 244, 228))            # a picture with a plain paper margin
+    im.paste(Image.new("RGB", (900, 900), (120, 180, 220)), (62, 62))
+    im.save(pic)
+    imagegen.tidy(pic)
+    out = Image.open(pic)
+    assert out.size == (960, 960) and out.getpixel((4, 4))[2] > 200 and out.getpixel((4, 4))[0] < 140   # margin gone
+    plan = planner.finalize(copy.deepcopy(SAMPLE))
+    panel = scenes._GeneratedPanel(plan["scenes"][1], str(pic), 3, 1.5, 0.2)
+    early, tip, _ = panel.frame(0.6, 0)
+    assert tip is not None                                           # the crayon is still colouring it in
+    done, tip, _ = panel.frame(99, 0)
+    assert tip is None and done.get_width() == scenes.PW + 2 * scenes.PAD
+
+
+def test_bot_invents_new_adventures(monkeypatch):
+    seen = {}
+
+    def reply(system, user, **k):
+        seen["user"] = user
+        return {"id": "Lighthouse Trip!", "idea": "Finding out who lives in the lighthouse on the cliff"}
+
+    monkeypatch.setattr(planner.llm, "chat_json", reply)
+    history = [{"theme": "raft", "idea": "Building a raft to cross the lake", "title": "The Great Raft"}]
+    new = planner.invent_theme(THEMES, history)
+    assert new["id"] == "lighthouse-trip" and new["made_by"] == "bot" and new["selection_mode"] == "invented"
+    assert "Building a raft to cross the lake (The Great Raft)" in seen["user"]     # it's told what's been covered
+    history.append({"theme": "lighthouse-trip", "idea": new["idea"], "title": "x"})
+    assert planner.invent_theme(THEMES, history) is None       # a repeat of something already made is refused
+    monkeypatch.setattr(planner.llm, "chat_json", lambda *a, **k: {"id": "x", "idea": "Go"})
+    assert planner.invent_theme(THEMES, []) is None
+
+    def down(*a, **k):
+        raise RuntimeError("no connection")
+
+    monkeypatch.setattr(planner.llm, "chat_json", down)
+    assert planner.invent_theme(THEMES, []) is None
