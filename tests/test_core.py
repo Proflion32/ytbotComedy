@@ -220,6 +220,7 @@ def test_no_fallback_when_pictures_fail(monkeypatch, tmp_path):
         raise RuntimeError("daily allowance used up")
 
     monkeypatch.setattr(imagegen, "generate", boom)
+    monkeypatch.setattr(imagegen, "inspect", lambda *a: [])
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(imagegen.C, "CF_ACCOUNT_ID", "acc")
     monkeypatch.setattr(imagegen.C, "CF_API_TOKEN", "tok")
@@ -268,3 +269,55 @@ def test_bot_invents_new_adventures(monkeypatch):
 
     monkeypatch.setattr(planner.llm, "chat_json", down)
     assert planner.invent_theme(THEMES, []) is None
+
+
+def test_pictures_are_checked_and_the_best_kept(monkeypatch, tmp_path):
+    from PIL import Image
+    from bot import imagegen
+    made = []
+
+    def fake_generate(prompt, out, seed=None, **k):
+        made.append(out.name)
+        Image.new("RGB", (64, 64), (len(made) * 40, 100, 100)).save(out)
+        return out
+
+    verdicts = iter([["2 cats instead of 1", "Waffle has 2 eye patches instead of 1"], ["2 cats instead of 1"], [],
+                     None])
+    monkeypatch.setattr(imagegen, "generate", fake_generate)
+    monkeypatch.setattr(imagegen, "tidy", lambda p, size=960: p)
+    monkeypatch.setattr(imagegen, "inspect", lambda path, scene: next(verdicts))
+    monkeypatch.setattr(imagegen.C, "CF_ACCOUNT_ID", "acc")
+    monkeypatch.setattr(imagegen.C, "CF_API_TOKEN", "tok")
+    plan = planner.finalize(copy.deepcopy(SAMPLE))
+    plan["scenes"] = plan["scenes"][:2]
+    paths = imagegen.make_panels(plan, tmp_path)
+    assert made == ["art_00_try1.png", "art_00_try2.png", "art_00_try3.png", "art_01_try1.png"]
+    assert Image.open(paths[0]).getpixel((0, 0))[0] == 120          # the third try, the clean one
+    assert plan["art_notes"] == [[], []]                            # an unavailable check accepts the picture
+
+
+def test_inspect_compares_with_the_script(monkeypatch, tmp_path):
+    from PIL import Image
+    from bot import imagegen, keys
+
+    class Reply:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"choices": [{"message": {"content": json.dumps(
+                {"dogs": 1, "cats": 2, "dog_eye_patches": 2, "clothes": False, "writing": False})}}]}
+
+    monkeypatch.setattr(imagegen.requests, "post", lambda *a, **k: Reply())
+    monkeypatch.setattr(keys.config, "GROQ_API_KEY", "gsk_x")
+    keys.reset()
+    pic = tmp_path / "p.png"
+    Image.new("RGB", (64, 64)).save(pic)
+    faults = imagegen.inspect(pic, {"dog": {"expr": "happy"}, "cat": {"expr": "sleepy"}})
+    assert faults == ["2 cats instead of 1", "Waffle has 2 eye patches instead of 1"]
+
+    def down(*a, **k):
+        raise RuntimeError("model not found")
+
+    monkeypatch.setattr(imagegen.requests, "post", down)
+    assert imagegen.inspect(pic, {"dog": {"expr": "happy"}}) is None

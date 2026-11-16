@@ -51,6 +51,8 @@ Story rules:
   Be specific (what exactly did she pack? what exactly went wrong?). Small stakes, treated as epic.
 - Short and spoken: {MIN_WORDS}-{MAX_WORDS} narration words in total, at most {PANEL_WORDS} per panel, short
   sentences. He calls her {C.CAT_NAME}.
+- Write it the way he'd tell a friend afterwards: full, natural sentences in the past tense. No semicolons, no
+  clipped note-style lists ("I pack compass, rope, biscuits").
 - Plain words a child would follow on one hearing. No fancy similes or random comparisons ("like a pickle",
   "a cloud of nostalgia"): the joke must come from what actually happens, and it must make sense.
 - The last panel's narration is at most 18 words, and its picture shows the payoff clearly enough to get
@@ -93,7 +95,8 @@ Check, and fix in place:
   that doesn't follow from the story, replace it with what actually happened, said plainly.
 - Does each narration line match its picture (nothing mentioned that we can't see)? Is the last panel's
   narration 18 words or fewer?
-- Cut filler; every sentence should be easy to say aloud in one breath. Keep it {MIN_WORDS}-{MAX_WORDS} words.
+- Cut filler, but keep full natural spoken sentences in the past tense (no semicolons, no clipped note-style
+  lists); every sentence should be easy to say aloud in one breath. Keep it {MIN_WORDS}-{MAX_WORDS} words.
 - Do bubbles and narration repeat each other? The bubble is what's said; the narration is his take.
 - Gentle: nobody hurt, nothing scary or mean, no real brands or people.
 - Pictures: does each "picture" sentence show the same moment as its narration, concretely, with no written
