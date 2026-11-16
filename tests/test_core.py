@@ -174,12 +174,12 @@ def test_image_prompt_and_request(monkeypatch, tmp_path):
     from bot import imagegen
     prompt = imagegen.panel_prompt(SAMPLE["scenes"][2])
     assert "hillside" in prompt and "refusing to move" in prompt and "No words" in prompt
-    assert "not holding a map" in prompt                       # the logo's map mustn't creep into every panel
-    with_map = imagegen.panel_prompt(SAMPLE["scenes"][0])
-    assert "not holding a map" not in with_map
+    # the wording that worked in the first test run: short, and no lists of things NOT to draw
+    assert "no trousers" not in prompt and "not holding" not in prompt and "exactly one" not in prompt
+    assert len(imagegen.DOG) < 230 and "patch over one eye" in imagegen.DOG
     anywhere = imagegen.panel_prompt({"place": "the top deck of an old tram", "picture": "A lone ticket on a seat",
                                       "dog": None, "cat": None})
-    assert "top deck of an old tram" in anywhere and "No animals" in anywhere and "Waffle the dog" not in anywhere
+    assert "top deck of an old tram" in anywhere and "no animals" in anywhere and "Waffle the dog" not in anywhere
     sent = {}
 
     class Reply:
@@ -198,7 +198,7 @@ def test_image_prompt_and_request(monkeypatch, tmp_path):
     out = imagegen.generate(prompt, tmp_path / "p.png", seed=7)
     assert out.read_bytes() == b"PNGDATA"
     assert sent["url"].endswith("/accounts/acc/ai/run/@cf/black-forest-labs/flux-2-klein-4b")
-    assert {"prompt", "width", "height", "seed", "input_image_0", "input_image_1"} <= set(sent["files"])
+    assert {"prompt", "width", "height", "seed", "input_image_0", "input_image_1", "input_image_2"} <= set(sent["files"])
     assert "steps" not in sent["files"]
 
 
@@ -294,6 +294,7 @@ def test_pictures_are_checked_and_the_best_kept(monkeypatch, tmp_path):
     assert made == ["art_00_try1.png", "art_00_try2.png", "art_00_try3.png", "art_01_try1.png"]
     assert Image.open(paths[0]).getpixel((0, 0))[0] == 120          # the third try, the clean one
     assert plan["art_notes"] == [[], []]                            # an unavailable check accepts the picture
+    assert plan["art_checked"] is False                             # ...and the script records that it was unchecked
 
 
 def test_inspect_compares_with_the_script(monkeypatch, tmp_path):

@@ -15,27 +15,20 @@ from . import config
 C = config
 API = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
 KLEIN, DEV = "@cf/black-forest-labs/flux-2-klein-4b", "@cf/black-forest-labs/flux-2-dev"
-REFERENCES = ["waffle.png", "crumbs.png"]     # sent as image 0 and image 1
+REFERENCES = ["waffle.png", "crumbs.png", "both.png"]     # sent as image 0, image 1, image 2
 
+# These four pieces are word for word what the first test run used, which gave the most consistent characters.
+# Longer, stricter versions (lists of things NOT to draw, extra detail about the eye patch) made it worse: the
+# small model started giving both animals the patch and bandana. Change one thing at a time and test it with
+# Actions -> test-images before trusting it.
 STYLE = ("A children's storybook illustration drawn in soft wax crayon and watercolour on cream textured paper, "
-         "with thick dark-brown crayon outlines, warm pastel colours and cute chubby characters. Richly painted: "
-         "layered watercolour washes, soft shading that gives depth, visible paper grain and a detailed background. "
+         "with thick dark-brown crayon outlines, warm pastel colours and cute chubby characters. "
          "Keep exactly the art style and the two characters of the reference images.")
-DOG = ("Waffle the dog (the dog in image 0): a round puppy with an all-white body and legs, big floppy dark-brown "
-       "ears, a dark eye patch on a thin strap covering exactly one eye, like a little pirate, while his other eye "
-       "is open and uncovered (a plain black dot on white fur), a small black nose, pink cheeks, and a red bandana "
-       "tied round his neck. The eye patch stays on one eye whatever his mood. He wears nothing else: no "
-       "trousers, no shoes, no glasses")
+DOG = ("Waffle the dog (the dog in image 0): a round white puppy with big floppy dark-brown ears, a dark-brown "
+       "patch over one eye, a small black nose, pink cheeks and a red bandana tied round his neck")
 CAT = ("Crumbs the cat (the cat in image 1): a small scruffy grey cat with a white muzzle and white paws, messy "
-       "tufts of fur on her head, one folded ear, pink inner ears and long whiskers. She wears no clothes")
-ENDING = ("The picture fills the whole square frame right to the edges, with no margin and no border. "
-          "No words, no letters, no speech bubbles, no logo.")
-NO_MAP = "He is not holding a map"
-MARKS = {"sweat": "a sweat drop beside the head", "anger": "a small red anger mark on the head",
-         "zzz": "sleepy z marks floating above", "question": "a question mark floating above",
-         "exclaim": "an exclamation mark floating above", "heart": "a small red heart floating above",
-         "sparkle": "little yellow sparkles around", "music": "a music note floating beside",
-         "dust": "a cloud of dust and mess around the feet"}
+       "tufts of fur on her head, one folded ear, pink inner ears and long whiskers")
+ENDING = "Square picture filling the whole frame. No words, no letters, no speech bubbles, no border, no logo."
 
 PLACES = {
     "home": "inside a cosy living room with a window, a rug and a small messy pile of toys in one corner",
@@ -74,26 +67,12 @@ def panel_prompt(scene: dict) -> str:
     the script describes them, plus how each character looks (so they stay themselves) and their mood."""
     place = str(scene.get("place") or "").strip().rstrip(".") or PLACES.get(scene.get("set"), PLACES["home"])
     picture = str(scene.get("picture") or "").strip().rstrip(".")
-    who = []
-    for name, look in (("dog", DOG), ("cat", CAT)):
-        c = scene.get(name)
-        if not isinstance(c, dict):
-            continue
-        mood = FEELINGS.get(c.get("expr"), "calm")
-        if name == "dog":
-            mood = mood.split(",")[0]     # no "eyes wide" or "brows down" for him: those make it redraw his eyes
-        line = f"{look}, looking {mood}"
-        if name == "dog" and "map" not in picture.lower():
-            line += f". {NO_MAP}"     # the reference picture shows him with one, and it creeps in otherwise
-        who.append(line)
-    if not who:
-        cast = " No animals or characters in this picture."
-    else:
-        cast = " " + ". ".join(who) + "."
-        cast += (" Waffle is on the left and Crumbs is on the right, full bodies visible. There is exactly one dog "
-                 "and exactly one cat in the picture.") if len(who) == 2 else " There is only this one animal."
+    who = [f"{look}, looking {FEELINGS.get(scene[name].get('expr'), 'calm').split(',')[0]}"
+           for name, look in (("dog", DOG), ("cat", CAT)) if isinstance(scene.get(name), dict)]
+    side = " Waffle is on the left and Crumbs is on the right, full bodies visible." if len(who) == 2 else ""
+    cast = f" {'. '.join(who)}.{side}" if who else " There are no animals in this picture."
     action = f" What is happening: {picture}." if picture else ""
-    return f"{STYLE} The place: {place}.{cast}{action} {ENDING}"
+    return f"{STYLE} The scene: {place}.{cast}{action} {ENDING}"
 
 
 def tidy(path: Path, size: int = 960) -> Path:
@@ -182,7 +161,7 @@ def make_panels(plan: dict, out_dir: Path) -> list[str]:
     if not (C.CF_ACCOUNT_ID and C.CF_API_TOKEN):
         raise RuntimeError("the CF_ACCOUNT_ID and CF_API_TOKEN secrets are not set")
     seed = sum(map(ord, plan.get("title", ""))) % 100000
-    paths, notes = [], []
+    paths, notes, checked = [], [], True
     for i, scene in enumerate(plan["scenes"]):
         target, error, best = out_dir / f"art_{i:02d}.png", None, None     # best = (faults, path)
         for attempt in range(TRIES):
@@ -195,6 +174,7 @@ def make_panels(plan: dict, out_dir: Path) -> list[str]:
                 time.sleep(8 * (attempt + 1))
                 continue
             faults = inspect(trial, scene)
+            checked = checked and faults is not None
             if best is None or len(faults or []) < len(best[0]):
                 best = (faults or [], trial)
             if not faults:      # nothing wrong, or the check wasn't available
@@ -208,6 +188,7 @@ def make_panels(plan: dict, out_dir: Path) -> list[str]:
         print(f"[art] panel {i + 1}/{len(plan['scenes'])} ready" + (f" (best of {TRIES}, still: {'; '.join(best[0])})"
                                                                     if best[0] else ""))
     plan["art_notes"] = notes
+    plan["art_checked"] = checked     # False = the vision check couldn't run, so pictures went out unchecked
     return paths
 
 
