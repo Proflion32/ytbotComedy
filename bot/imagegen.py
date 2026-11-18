@@ -122,17 +122,18 @@ def inspect(path: Path, scene: dict) -> list[str] | None:
         data = base64.b64encode(buf.getvalue()).decode()
         r = requests.post("https://api.groq.com/openai/v1/chat/completions", timeout=60,
                           headers={"Authorization": f"Bearer {keys.current('vision')}"},
-                          json={"model": C.VISION_MODEL, "temperature": 0, "max_completion_tokens": 600,
-                                "response_format": {"type": "json_object"},
+                          json={"model": C.VISION_MODEL, "temperature": 0, "max_completion_tokens": 3000,
                                 "messages": [{"role": "user", "content": [
                                     {"type": "text", "text": CHECK},
                                     {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{data}"}}]}]})
-        r.raise_for_status()
-        seen = json.loads(r.json()["choices"][0]["message"]["content"])
+        if not r.ok:
+            raise RuntimeError(f"{r.status_code}: {r.text[:200]}")
+        from .llm import _extract_json      # copes with the model thinking aloud before its answer
+        seen = _extract_json(r.json()["choices"][0]["message"].get("content") or "")
         if not isinstance(seen, dict):
             return None
     except Exception as e:
-        print(f"[art] couldn't check the picture ({str(e)[:120]}); accepting it unchecked")
+        print(f"[art] couldn't check the picture ({str(e)[:300]}); accepting it unchecked")
         return None
     want_dog, want_cat = int(isinstance(scene.get("dog"), dict)), int(isinstance(scene.get("cat"), dict))
     faults = []

@@ -302,11 +302,10 @@ def test_inspect_compares_with_the_script(monkeypatch, tmp_path):
     from bot import imagegen, keys
 
     class Reply:
-        def raise_for_status(self):
-            pass
+        ok, status_code, text = True, 200, ""
 
-        def json(self):
-            return {"choices": [{"message": {"content": json.dumps(
+        def json(self):   # a thinking model: reasoning first, then the answer
+            return {"choices": [{"message": {"content": "<think>Two cats, I think.</think>" + json.dumps(
                 {"dogs": 1, "cats": 2, "dog_eye_patches": 2, "clothes": False, "writing": False})}}]}
 
     monkeypatch.setattr(imagegen.requests, "post", lambda *a, **k: Reply())
