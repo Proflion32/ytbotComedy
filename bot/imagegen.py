@@ -15,7 +15,7 @@ from . import config
 C = config
 API = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
 KLEIN, DEV = "@cf/black-forest-labs/flux-2-klein-4b", "@cf/black-forest-labs/flux-2-dev"
-REFERENCES = ["waffle.png", "crumbs.png", "both.png"]     # sent as image 0, image 1, image 2
+REFERENCES = ["waffle.png", "crumbs.png", "logo.png"]   # 0, 1: the clean reference sheet; 2: the two-armed logo
 
 # These four pieces are word for word what the first test run used, which gave the most consistent characters.
 # Longer, stricter versions (lists of things NOT to draw, extra detail about the eye patch) made it worse: the
