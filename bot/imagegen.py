@@ -25,7 +25,7 @@ STYLE = ("A children's storybook illustration drawn in soft wax crayon and water
          "with thick dark-brown crayon outlines, warm pastel colours and cute chubby characters. "
          "Keep exactly the art style and the two characters of the reference images.")
 DOG = ("Waffle the dog (the dog in image 0): a round white puppy with big floppy dark-brown ears, a dark-brown "
-       "patch over one eye, a small black nose, pink cheeks and a red bandana tied round his neck")
+       "patch over one eye, a small black nose, pink cheeks, a short white tail and a red bandana tied round his neck")
 CAT = ("Crumbs the cat (the cat in image 1): a small scruffy grey cat with a white muzzle and white paws, messy "
        "tufts of fur on her head, one folded ear, pink inner ears and long whiskers")
 ENDING = "Square picture filling the whole frame. No words, no letters, no speech bubbles, no border, no logo."

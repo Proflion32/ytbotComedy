@@ -30,12 +30,14 @@ HASHTAGS = "#shorts #cute #catanddog #comic"
 HARSH = re.compile(r"\b(stupid|dumb|idiot|ugly|fat|hate|kill(ed|s|ing)?|dead|die[sd]?|blood|shut up)\b", re.I)
 
 CHARACTERS = f"""THE TWO CHARACTERS (keep them consistent in every story):
-- {C.DOG_NAME}, the dog, is the narrator ("I"). Adventurous and endlessly optimistic. He makes plans, draws maps,
-  packs properly and gives everything a grand name ("The Great Puddle Crossing"). Brave, a bit naive, takes
-  the mission very seriously. He is never mean about {C.CAT_NAME}; he's baffled, patient and secretly impressed.
-- {C.CAT_NAME}, the cat, is chaos. Untidy (crumbs, lost socks, a bag full of the wrong things), easily
-  distracted, naps at the worst moment, eats the supplies, knocks things over, has total confidence and zero
-  plan. She is unbothered by everything, speaks in short dry lines, and things somehow work out for her."""
+- {C.DOG_NAME}, the dog, is the narrator ("I"). Adventurous and endlessly optimistic. He makes careful plans and
+  gives everything a grand name. Brave, a bit naive, takes the mission very seriously. He is never mean about
+  {C.CAT_NAME}; he's baffled, patient and secretly impressed.
+- {C.CAT_NAME}, the cat, is chaos. Untidy, easily distracted, naps at the worst moment, knocks things over, has
+  total confidence and zero plan. She is unbothered by everything, speaks in short dry lines, and things
+  somehow work out for her.
+- Their props change with every adventure. Don't fall back on the same ones (a map, socks, biscuits, a
+  sunbeam): pick objects that belong to TODAY's place and goal."""
 
 SYSTEM = f"""You write "{C.CHANNEL_NAME}", a Shorts channel of storybook comics about a dog and a cat who go on
 tiny adventures together. The dog narrates in first person, like a diary of the expedition.
@@ -43,6 +45,9 @@ tiny adventures together. The dog narrates in first person, like a diary of the 
 {CHARACTERS}
 
 Story rules:
+- Decide the joke FIRST and write it in "joke": one sentence a viewer could retell to a friend, ending in a
+  surprise (e.g. "He spent all day building a trap to catch the noise in the kitchen, and it was her snoring.").
+  The whole story builds to that one surprise, and the last panel delivers it. No joke, no story.
 - Each story is ONE small adventure with a clear goal stated in panel 1 (no greetings). {C.DOG_NAME}'s plan meets
   {C.CAT_NAME}'s chaos, it escalates, and the LAST panel is the payoff: her chaos accidentally saves the day,
   the plan fails in a funny way, or the "treasure" turns out to be something small and sweet. End on a laugh
@@ -52,12 +57,14 @@ Story rules:
 - Short and spoken: {MIN_WORDS}-{MAX_WORDS} narration words in total, at most {PANEL_WORDS} per panel, short
   sentences. He calls her {C.CAT_NAME}.
 - Write it the way he'd tell a friend afterwards: full, natural sentences in the past tense. No semicolons, no
-  clipped note-style lists ("I pack compass, rope, biscuits").
+  dashes, no clipped note-style lists ("I pack compass, rope, biscuits"). Never call it funny, hilarious or
+  epic: show what happened and let the viewer laugh.
 - Plain words a child would follow on one hearing. No fancy similes or random comparisons ("like a pickle",
   "a cloud of nostalgia"): the joke must come from what actually happens, and it must make sense.
 - The last panel's narration is at most 18 words, and its picture shows the payoff clearly enough to get
   without the words. The narration only describes things the pictures show.
-- Bubbles show what someone SAYS (speech) or THINKS (thought); max {BUBBLE_WORDS} words, max 2 per panel.
+- Bubbles show what someone SAYS (speech) or THINKS (thought); max {BUBBLE_WORDS} words. Most panels have one
+  bubble or none; save them for lines that add a laugh. At most 2 per panel.
   Bubbles and narration must not repeat each other. {C.CAT_NAME}'s lines are short and deadpan.
 - Gentle and family-friendly: nobody gets hurt, nothing scary, no real brands, people, shows or songs.
 - Go anywhere: the adventure can happen in any place you can imagine (a lighthouse, a train, the moon made of
@@ -67,15 +74,16 @@ For each panel, describe the picture for the illustrator:
 - place: where it happens, in a few words (max 12), e.g. "a windy clifftop beside an old lighthouse".
 - picture: one sentence (8-30 words) saying exactly what we SEE: who is doing what, with which objects. Concrete
   and visual. No dialogue and no written words, signs or labels (the illustrator can't write).
-  Example: "{C.DOG_NAME} proudly holds up a map while {C.CAT_NAME} sleeps face-down on the rug, a half-eaten
-  biscuit beside her."
+  Example: "{C.DOG_NAME} stands on tiptoe on a stool reaching for a jar while {C.CAT_NAME} sleeps inside the
+  fruit bowl."
 - dog / cat: how each one looks in this panel, one of: {", ".join(EXPRESSIONS)}. Use null for one who isn't in
   the picture (for a close-up of an object, both are null).
 - tone (how he reads the panel): {", ".join(C.TONES)}
 - You may put ONE sound in the whole script, inside the narration, exactly as written: {", ".join(f"[{s}]" for s in C.SOUNDS)}
 
 Return JSON:
-{{"title": "the adventure's name, under 50 characters, e.g. 'The Great Puddle Crossing'",
+{{"joke": "the one-sentence joke the story builds to",
+  "title": "the adventure's name, under 50 characters, e.g. 'The Great Puddle Crossing'",
   "description": "one funny line for the YouTube description",
   "tags": ["5-8 search tags"],
   "scenes": [{{"place": "...", "picture": "...", "dog": "excited", "cat": "sleepy", "bubbles": [{{"who": "cat",
@@ -90,6 +98,8 @@ tighter, then return it in the same JSON format.
 Check, and fix in place:
 - Are they in character? He plans and narrates earnestly; she causes the chaos and stays unbothered. If the
   draft is only cute and nothing goes wrong, add the thing that goes wrong.
+- Read "joke" first. Is it actually a surprise someone would retell? If not, write a better one and rebuild
+  the story around it. Does the last panel deliver it, clearly, in the picture as well as the words?
 - Is there a clear goal in panel 1 and a real payoff in the last panel (a twist, not a summary or a moral)?
   Would a viewer understand the ending on one hearing? If the ending relies on a random word or comparison
   that doesn't follow from the story, replace it with what actually happened, said plainly.
@@ -209,7 +219,14 @@ def problems(plan: dict) -> list[str]:
         out.append("the cat never appears; she should be in most panels")
     if scenes and not MIN_WORDS <= words <= MAX_WORDS:
         out.append(f"narration is {words} words in total; aim for {MIN_WORDS}-{MAX_WORDS}")
-    sounds = re.findall(r"\[([^\]]*)\]", " ".join(str(s.get("narration", "")) for s in scenes))
+    if not str(plan.get("joke") or "").strip():
+        out.append('no "joke": decide the one-sentence joke first and build the story to it')
+    spoken = " ".join(str(s.get("narration", "")) for s in scenes)
+    if re.search(r"[;\u2014\u2013]| - ", spoken):
+        out.append("narration has semicolons or dashes; use plain full sentences")
+    if re.search(r"\b(hilarious(ly)?|epic|funny)\b", spoken, re.I):
+        out.append("narration says it's funny or epic; show what happened instead")
+    sounds = re.findall(r"\[([^\]]*)\]", spoken)
     if len(sounds) > 1:
         out.append("more than one [sound] in the script")
     m = HARSH.search(json.dumps(plan, ensure_ascii=False))

@@ -321,3 +321,15 @@ def test_inspect_compares_with_the_script(monkeypatch, tmp_path):
 
     monkeypatch.setattr(imagegen.requests, "post", down)
     assert imagegen.inspect(pic, {"dog": {"expr": "happy"}}) is None
+
+
+def test_script_needs_a_joke_and_plain_narration():
+    p = copy.deepcopy(SAMPLE)
+    p["joke"] = ""
+    assert any('no "joke"' in x for x in planner.problems(p))
+    p = copy.deepcopy(SAMPLE)
+    p["scenes"][0]["narration"] = "I set a flag; then a compass — ready for discovery."
+    assert any("semicolons or dashes" in x for x in planner.problems(p))
+    p = copy.deepcopy(SAMPLE)
+    p["scenes"][3]["narration"] = "The mission was hilariously successful."
+    assert any("funny or epic" in x for x in planner.problems(p))
