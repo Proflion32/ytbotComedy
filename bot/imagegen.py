@@ -110,22 +110,53 @@ CHECK = """You are checking a children's-book illustration against its brief. Lo
  "writing": true if the picture contains any written words or letters}"""
 
 
+CHECK_GAP_S = 20          # Groq's free vision limit is 7,000 input tokens a minute; one check uses ~2,000
+CHECK_TOKENS = 900        # answer length; the free limit is 1,000 output tokens a minute
+_last_check = [0.0]
+
+
+def _ask_vision(payload: dict) -> "requests.Response":
+    """One check request, spaced out from the last one, waiting and retrying if Groq says the minute's
+    allowance is used up. Thinking is switched off when the model allows it, so the short answer fits."""
+    import time
+    from . import keys
+    r = None
+    for attempt in range(4):
+        wait = CHECK_GAP_S - (time.time() - _last_check[0])
+        if wait > 0:
+            time.sleep(wait)
+        _last_check[0] = time.time()
+        r = requests.post("https://api.groq.com/openai/v1/chat/completions", timeout=90,
+                          headers={"Authorization": f"Bearer {keys.current('vision')}"}, json=payload)
+        if r.status_code == 400 and "reasoning" in r.text.lower() and "reasoning_effort" in payload:
+            payload = {k: v for k, v in payload.items() if k != "reasoning_effort"}   # model can't switch it off
+            continue
+        if r.status_code != 429:
+            return r
+        try:
+            pause = float(r.headers.get("retry-after", 0))
+        except ValueError:
+            pause = 0
+        pause = min(max(pause, 15), 65)
+        print(f"[art] vision check rate-limited; waiting {pause:.0f}s and trying again")
+        time.sleep(pause)
+    return r
+
+
 def inspect(path: Path, scene: dict) -> list[str] | None:
     """Has a vision model look at a generated picture and lists what's wrong with it (an extra cat, Waffle's
     eye patch missing or doubled, clothes, writing). Returns None if the check itself couldn't be done."""
     import io
     from PIL import Image
-    from . import keys
     try:
         buf = io.BytesIO()
         Image.open(path).convert("RGB").resize((640, 640)).save(buf, "JPEG", quality=85)
         data = base64.b64encode(buf.getvalue()).decode()
-        r = requests.post("https://api.groq.com/openai/v1/chat/completions", timeout=60,
-                          headers={"Authorization": f"Bearer {keys.current('vision')}"},
-                          json={"model": C.VISION_MODEL, "temperature": 0, "max_completion_tokens": 3000,
-                                "messages": [{"role": "user", "content": [
-                                    {"type": "text", "text": CHECK},
-                                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{data}"}}]}]})
+        r = _ask_vision({"model": C.VISION_MODEL, "temperature": 0, "max_completion_tokens": CHECK_TOKENS,
+                         "reasoning_effort": "none",
+                         "messages": [{"role": "user", "content": [
+                             {"type": "text", "text": CHECK},
+                             {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{data}"}}]}]})
         if not r.ok:
             raise RuntimeError(f"{r.status_code}: {r.text[:200]}")
         from .llm import _extract_json      # copes with the model thinking aloud before its answer
@@ -133,7 +164,7 @@ def inspect(path: Path, scene: dict) -> list[str] | None:
         if not isinstance(seen, dict):
             return None
     except Exception as e:
-        print(f"[art] couldn't check the picture ({str(e)[:300]}); accepting it unchecked")
+        print(f"[art] couldn't check the picture ({str(e)[:300]}); it counts as unchecked")
         return None
     want_dog, want_cat = int(isinstance(scene.get("dog"), dict)), int(isinstance(scene.get("cat"), dict))
     faults = []
@@ -164,7 +195,7 @@ def make_panels(plan: dict, out_dir: Path) -> list[str]:
     seed = sum(map(ord, plan.get("title", ""))) % 100000
     paths, notes, checked = [], [], True
     for i, scene in enumerate(plan["scenes"]):
-        target, error, best = out_dir / f"art_{i:02d}.png", None, None     # best = (faults, path)
+        target, error, best = out_dir / f"art_{i:02d}.png", None, None     # best = (faults, path, score)
         for attempt in range(TRIES):
             trial = out_dir / f"art_{i:02d}_try{attempt + 1}.png"
             try:
@@ -175,21 +206,27 @@ def make_panels(plan: dict, out_dir: Path) -> list[str]:
                 time.sleep(8 * (attempt + 1))
                 continue
             faults = inspect(trial, scene)
-            checked = checked and faults is not None
-            if best is None or len(faults or []) < len(best[0]):
-                best = (faults or [], trial)
-            if not faults:      # nothing wrong, or the check wasn't available
+            # ranking: checked and clean (0) beats unchecked (0.5), which beats any picture with a known fault
+            score = 0.5 if faults is None else len(faults)
+            if best is None or score < best[2]:
+                best = (faults, trial, score)
+            if faults == []:    # checked and nothing wrong
                 break
-            print(f"[art] panel {i + 1} try {attempt + 1}: {'; '.join(faults)}; trying again")
+            if faults is None:
+                print(f"[art] panel {i + 1} try {attempt + 1}: couldn't be checked; trying another picture")
+            else:
+                print(f"[art] panel {i + 1} try {attempt + 1}: {'; '.join(faults)}; trying again")
         if best is None:
             raise RuntimeError(f"panel {i + 1} couldn't be generated: {error}")
         shutil.copy(best[1], target)
         paths.append(str(target))
-        notes.append(best[0])
-        print(f"[art] panel {i + 1}/{len(plan['scenes'])} ready" + (f" (best of {TRIES}, still: {'; '.join(best[0])})"
-                                                                    if best[0] else ""))
+        checked = checked and best[0] is not None
+        notes.append(best[0] if best[0] is not None else ["unchecked"])
+        status = ("" if best[0] == [] else " (UNCHECKED: the picture check couldn't run)" if best[0] is None
+                  else f" (best of {TRIES}, still: {'; '.join(best[0])})")
+        print(f"[art] panel {i + 1}/{len(plan['scenes'])} ready{status}")
     plan["art_notes"] = notes
-    plan["art_checked"] = checked     # False = the vision check couldn't run, so pictures went out unchecked
+    plan["art_checked"] = checked     # False = at least one panel went out without being checked
     return paths
 
 

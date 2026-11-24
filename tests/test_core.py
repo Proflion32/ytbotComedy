@@ -271,30 +271,118 @@ def test_bot_invents_new_adventures(monkeypatch):
     assert planner.invent_theme(THEMES, []) is None
 
 
-def test_pictures_are_checked_and_the_best_kept(monkeypatch, tmp_path):
+def _fake_pictures(monkeypatch, imagegen, verdicts, made):
     from PIL import Image
-    from bot import imagegen
-    made = []
 
     def fake_generate(prompt, out, seed=None, **k):
         made.append(out.name)
         Image.new("RGB", (64, 64), (len(made) * 40, 100, 100)).save(out)
         return out
 
-    verdicts = iter([["2 cats instead of 1", "Waffle has 2 eye patches instead of 1"], ["2 cats instead of 1"], [],
-                     None])
     monkeypatch.setattr(imagegen, "generate", fake_generate)
     monkeypatch.setattr(imagegen, "tidy", lambda p, size=960: p)
     monkeypatch.setattr(imagegen, "inspect", lambda path, scene: next(verdicts))
     monkeypatch.setattr(imagegen.C, "CF_ACCOUNT_ID", "acc")
     monkeypatch.setattr(imagegen.C, "CF_API_TOKEN", "tok")
+
+
+def test_pictures_are_checked_and_the_best_kept(monkeypatch, tmp_path):
+    from PIL import Image
+    from bot import imagegen
+    made = []
+    verdicts = iter([["2 cats instead of 1", "Waffle has 2 eye patches instead of 1"], ["2 cats instead of 1"], [],
+                     []])
+    _fake_pictures(monkeypatch, imagegen, verdicts, made)
     plan = planner.finalize(copy.deepcopy(SAMPLE))
     plan["scenes"] = plan["scenes"][:2]
     paths = imagegen.make_panels(plan, tmp_path)
     assert made == ["art_00_try1.png", "art_00_try2.png", "art_00_try3.png", "art_01_try1.png"]
     assert Image.open(paths[0]).getpixel((0, 0))[0] == 120          # the third try, the clean one
-    assert plan["art_notes"] == [[], []]                            # an unavailable check accepts the picture
-    assert plan["art_checked"] is False                             # ...and the script records that it was unchecked
+    assert plan["art_notes"] == [[], []] and plan["art_checked"] is True
+
+
+def test_unchecked_picture_never_counts_as_clean(monkeypatch, tmp_path):
+    """Run of 23 Nov: two checked pictures were rejected, the third couldn't be checked and was used as if it
+    were fine (it had two Waffles). An unchecked picture must lose to a checked clean one."""
+    from PIL import Image
+    from bot import imagegen
+    made = []
+    # panel 1: faulty, unchecked, clean -> the clean third one; panel 2: unchecked x3 -> used, but flagged
+    verdicts = iter([["2 dogs instead of 1"], None, [], None, None, None])
+    _fake_pictures(monkeypatch, imagegen, verdicts, made)
+    plan = planner.finalize(copy.deepcopy(SAMPLE))
+    plan["scenes"] = plan["scenes"][:2]
+    paths = imagegen.make_panels(plan, tmp_path)
+    assert len(made) == 6                                           # unchecked pictures get another try
+    assert Image.open(paths[0]).getpixel((0, 0))[0] == 120          # panel 1 uses the checked clean picture
+    assert plan["art_notes"][1] == ["unchecked"] and plan["art_checked"] is False
+
+
+def test_unchecked_beats_a_known_fault(monkeypatch, tmp_path):
+    from PIL import Image
+    from bot import imagegen
+    made = []
+    verdicts = iter([["2 dogs instead of 1"], None, ["2 cats instead of 1"]])
+    _fake_pictures(monkeypatch, imagegen, verdicts, made)
+    plan = planner.finalize(copy.deepcopy(SAMPLE))
+    plan["scenes"] = plan["scenes"][:1]
+    paths = imagegen.make_panels(plan, tmp_path)
+    assert Image.open(paths[0]).getpixel((0, 0))[0] == 80           # the second, not known to be wrong
+
+
+def test_vision_check_waits_out_the_rate_limit(monkeypatch):
+    """Run of 23 Nov: Groq answered 429 (free limit of 7,000 input tokens a minute) and the check gave up."""
+    from bot import imagegen, keys
+    sleeps, sent = [], []
+
+    class Reply:
+        def __init__(self, code):
+            self.status_code, self.ok, self.text = code, code == 200, "rate limit" if code == 429 else ""
+            self.headers = {"retry-after": "30"} if code == 429 else {}
+
+    codes = iter([429, 200])
+    monkeypatch.setattr(imagegen.requests, "post", lambda *a, **k: (sent.append(k["json"]), Reply(next(codes)))[1])
+    monkeypatch.setattr("time.sleep", lambda s: sleeps.append(s))
+    monkeypatch.setattr(keys.config, "GROQ_API_KEY", "gsk_x")
+    keys.reset()
+    imagegen._last_check[0] = 0.0
+    r = imagegen._ask_vision({"model": "m", "max_completion_tokens": imagegen.CHECK_TOKENS})
+    assert r.ok and len(sent) == 2 and 30 in sleeps
+    assert imagegen.CHECK_TOKENS <= 1000                            # free limit: 1,000 output tokens a minute
+
+
+def test_vision_check_drops_unsupported_setting(monkeypatch):
+    from bot import imagegen, keys
+    sent = []
+
+    class Reply:
+        def __init__(self, code):
+            self.status_code, self.ok, self.headers = code, code == 200, {}
+            self.text = "reasoning_effort is not supported" if code == 400 else ""
+
+    codes = iter([400, 200])
+    monkeypatch.setattr(imagegen.requests, "post", lambda *a, **k: (sent.append(k["json"]), Reply(next(codes)))[1])
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    monkeypatch.setattr(keys.config, "GROQ_API_KEY", "gsk_x")
+    keys.reset()
+    r = imagegen._ask_vision({"model": "m", "reasoning_effort": "none"})
+    assert r.ok and "reasoning_effort" in sent[0] and "reasoning_effort" not in sent[1]
+
+
+def test_editor_keeps_the_joke(monkeypatch):
+    """Run of 23 Nov: the editor's version dropped "joke", broke the rules, and was thrown away."""
+    def fake(system, user, **kw):
+        if system == planner.EDITOR:
+            better = copy.deepcopy(SAMPLE)
+            better.pop("joke")
+            better["scenes"][-1]["narration"] = "I carried her, the bag and the flag to the top. She says we did great."
+            return {"verdict": "improved", "notes": "tighter", "plan": better}
+        return copy.deepcopy(SAMPLE)
+
+    monkeypatch.setattr(planner.llm, "chat_json", fake)
+    p = planner.write(THEMES, [], {}, {"id": "mountain-climb", "idea": "x"})
+    assert p["review"]["verdict"] == "improved" and p["joke"] == SAMPLE["joke"]
+    assert '"joke"' in planner.EDITOR.split("Return")[-1]
 
 
 def test_inspect_compares_with_the_script(monkeypatch, tmp_path):
@@ -302,13 +390,14 @@ def test_inspect_compares_with_the_script(monkeypatch, tmp_path):
     from bot import imagegen, keys
 
     class Reply:
-        ok, status_code, text = True, 200, ""
+        ok, status_code, text, headers = True, 200, "", {}
 
         def json(self):   # a thinking model: reasoning first, then the answer
             return {"choices": [{"message": {"content": "<think>Two cats, I think.</think>" + json.dumps(
                 {"dogs": 1, "cats": 2, "dog_eye_patches": 2, "clothes": False, "writing": False})}}]}
 
     monkeypatch.setattr(imagegen.requests, "post", lambda *a, **k: Reply())
+    monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(keys.config, "GROQ_API_KEY", "gsk_x")
     keys.reset()
     pic = tmp_path / "p.png"

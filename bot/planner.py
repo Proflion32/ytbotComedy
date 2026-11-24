@@ -113,7 +113,8 @@ Check, and fix in place:
   words? Do the dog's and cat's looks fit? Any place is allowed. Looks must be one of:
   {", ".join(EXPRESSIONS)} (or null if not in the picture). tone: {", ".join(C.TONES)}
 
-Return {{"verdict": "kept" | "improved", "notes": "one line on what you changed", "plan": {{...the full script...}}}}"""
+Return {{"verdict": "kept" | "improved", "notes": "one line on what you changed", "plan": {{...the full script,
+including its "joke", "title", "description", "tags" and "scenes"...}}}}"""
 
 
 IDEAS = f"""You come up with adventures for "{C.CHANNEL_NAME}", a comic about a dog and a cat on tiny adventures.
@@ -305,7 +306,10 @@ def write(themes: list[dict], history: list[dict], insights: dict, theme: dict |
 
     try:
         edited = llm.chat_json(EDITOR, json.dumps(draft, ensure_ascii=False), temperature=0.6)
-        better = _clean(edited.get("plan") or {})
+        better = edited.get("plan") or {}
+        if isinstance(better, dict) and not str(better.get("joke") or "").strip():
+            better["joke"] = draft.get("joke")      # the editor forgot to copy it across
+        better = _clean(better)
         issues = problems(better)
         if issues:
             print(f"[plan] editor's version broke the rules ({'; '.join(issues)}); keeping the draft")
