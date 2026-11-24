@@ -109,6 +109,20 @@ CHECK = """You are checking a children's-book illustration against its brief. Lo
  "clothes": true if any animal wears clothes other than a red bandana (trousers, shoes, hats, glasses),
  "writing": true if the picture contains any written words or letters}"""
 
+MATCH = """
+The brief for this picture says: "{picture}"
+Waffle is the white dog and Crumbs is the grey cat. Also answer in the same JSON:
+ "matches": true if the main thing the brief describes is clearly happening in the picture, to the right animal,
+ "mismatch": if not, a few words on what is wrong (for example "the sock is on the dog, not the cat")
+Something the brief says an animal wears or holds does not count as clothes."""
+
+
+def check_prompt(scene: dict) -> str:
+    """The question for the vision model: the usual character checks, plus, when the panel describes what is
+    happening, whether the picture actually shows it happening to the right character."""
+    picture = str(scene.get("picture") or "").strip().replace('"', "'")
+    return CHECK + (MATCH.replace("{picture}", picture) if picture else "")
+
 
 CHECK_GAP_S = 20          # Groq's free vision limit is 7,000 input tokens a minute; one check uses ~2,000
 CHECK_TOKENS = 900        # answer length; the free limit is 1,000 output tokens a minute
@@ -145,7 +159,7 @@ def _ask_vision(payload: dict) -> "requests.Response":
 
 def inspect(path: Path, scene: dict) -> list[str] | None:
     """Has a vision model look at a generated picture and lists what's wrong with it (an extra cat, Waffle's
-    eye patch missing or doubled, clothes, writing). Returns None if the check itself couldn't be done."""
+    eye patch missing or doubled, clothes, writing, or the panel's action not shown). Returns None if the check itself couldn't be done."""
     import io
     from PIL import Image
     try:
@@ -155,7 +169,7 @@ def inspect(path: Path, scene: dict) -> list[str] | None:
         r = _ask_vision({"model": C.VISION_MODEL, "temperature": 0, "max_completion_tokens": CHECK_TOKENS,
                          "reasoning_effort": "none",
                          "messages": [{"role": "user", "content": [
-                             {"type": "text", "text": CHECK},
+                             {"type": "text", "text": check_prompt(scene)},
                              {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{data}"}}]}]})
         if not r.ok:
             raise RuntimeError(f"{r.status_code}: {r.text[:200]}")
@@ -178,6 +192,8 @@ def inspect(path: Path, scene: dict) -> list[str] | None:
         faults.append("someone is wearing clothes")
     if seen.get("writing"):
         faults.append("there is writing in the picture")
+    if scene.get("picture") and seen.get("matches") is False:
+        faults.append(f"doesn't show the story: {str(seen.get('mismatch') or 'the action is wrong')[:120]}")
     return faults
 
 

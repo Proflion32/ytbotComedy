@@ -422,3 +422,35 @@ def test_script_needs_a_joke_and_plain_narration():
     p = copy.deepcopy(SAMPLE)
     p["scenes"][3]["narration"] = "The mission was hilariously successful."
     assert any("funny or epic" in x for x in planner.problems(p))
+
+
+def test_inspect_catches_the_wrong_action(monkeypatch, tmp_path):
+    """short-9 panel 5: the sock landed on Waffle, but the script said Crumbs. That picture must be redrawn."""
+    from PIL import Image
+    from bot import imagegen, keys
+    asked = {}
+
+    class Reply:
+        ok, status_code, text, headers = True, 200, "", {}
+
+        def json(self):
+            return {"choices": [{"message": {"content": json.dumps(
+                {"dogs": 1, "cats": 1, "dog_eye_patches": 1, "clothes": False, "writing": False,
+                 "matches": False, "mismatch": "the sock is on the dog, not the cat"})}}]}
+
+    def post(*a, **k):
+        asked["text"] = k["json"]["messages"][0]["content"][0]["text"]
+        return Reply()
+
+    monkeypatch.setattr(imagegen.requests, "post", post)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    monkeypatch.setattr(keys.config, "GROQ_API_KEY", "gsk_x")
+    keys.reset()
+    pic = tmp_path / "p.png"
+    Image.new("RGB", (64, 64)).save(pic)
+    scene = {"dog": {"expr": "shocked"}, "cat": {"expr": "smug"},
+             "picture": "The sock lands on Crumbs's head like a little hat"}
+    faults = imagegen.inspect(pic, scene)
+    assert faults == ["doesn't show the story: the sock is on the dog, not the cat"]
+    assert "The sock lands on Crumbs's head" in asked["text"]          # the model is told what should happen
+    assert imagegen.check_prompt({"dog": {}}) == imagegen.CHECK        # no description, nothing extra asked
