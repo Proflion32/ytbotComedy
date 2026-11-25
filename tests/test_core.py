@@ -165,8 +165,33 @@ def test_write_uses_editor_and_falls_back(monkeypatch):
         return copy.deepcopy(SAMPLE)
 
     monkeypatch.setattr(planner.llm, "chat_json", broken_editor)
-    p = planner.write(THEMES, [], {}, {"id": "mountain-climb", "idea": "x"})
-    assert p["review"]["verdict"] == "kept-draft" and p["title"] == SAMPLE["title"]
+    with pytest.raises(planner.PlanError, match="failed twice"):      # never an unedited draft (25 Nov)
+        planner.write(THEMES, [], {}, {"id": "mountain-climb", "idea": "x"})
+
+
+def test_editor_reply_shapes(monkeypatch):
+    """Run of 25 Nov: "'str' object has no attribute 'get'". The editor sent its script back in another shape."""
+    shapes = iter([{"verdict": "improved", "plan": json.dumps(SAMPLE)},           # the script as text
+                   {"verdict": "improved", **copy.deepcopy(SAMPLE)}])                 # no "plan" wrapper
+    for _ in range(2):
+        reply = next(shapes)
+        monkeypatch.setattr(planner.llm, "chat_json",
+                            lambda system, user, r=reply, **k: copy.deepcopy(r) if system == planner.EDITOR
+                            else copy.deepcopy(SAMPLE))
+        assert planner.write(THEMES, [], {}, {"id": "mountain-climb", "idea": "x"})["review"]["verdict"] == "improved"
+    calls = []
+
+    def one_bad_one_good(system, user, **k):
+        if system != planner.EDITOR:
+            return copy.deepcopy(SAMPLE)
+        calls.append(1)
+        if len(calls) == 1:
+            return {"plan": {"scenes": ["panel one as a sentence"]}}               # a panel that isn't a panel
+        return {"verdict": "improved", "plan": copy.deepcopy(SAMPLE)}
+
+    monkeypatch.setattr(planner.llm, "chat_json", one_bad_one_good)
+    assert planner.write(THEMES, [], {}, {"id": "mountain-climb", "idea": "x"})["review"]["verdict"] == "improved"
+    assert len(calls) == 2                                                          # the editor got a second go
 
 
 def test_image_prompt_and_request(monkeypatch, tmp_path):
@@ -224,9 +249,9 @@ def test_no_fallback_when_pictures_fail(monkeypatch, tmp_path):
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(imagegen.C, "CF_ACCOUNT_ID", "acc")
     monkeypatch.setattr(imagegen.C, "CF_API_TOKEN", "tok")
-    with pytest.raises(RuntimeError, match="panel 1 couldn't be generated"):
+    with pytest.raises(imagegen.ArtRejected, match="panel 1 had no clean"):
         imagegen.make_panels(planner.finalize(copy.deepcopy(SAMPLE)), tmp_path)
-    assert len(calls) == 3
+    assert len(calls) == imagegen.TRIES == 5
 
 
 def test_generated_panel_renders_with_bubbles(tmp_path):
@@ -301,33 +326,28 @@ def test_pictures_are_checked_and_the_best_kept(monkeypatch, tmp_path):
     assert plan["art_notes"] == [[], []] and plan["art_checked"] is True
 
 
-def test_unchecked_picture_never_counts_as_clean(monkeypatch, tmp_path):
-    """Run of 23 Nov: two checked pictures were rejected, the third couldn't be checked and was used as if it
-    were fine (it had two Waffles). An unchecked picture must lose to a checked clean one."""
-    from PIL import Image
+def test_a_panel_that_never_comes_out_clean_means_no_video(monkeypatch, tmp_path):
+    """short-12 panel 1: all three tries had faults and the least-bad one (a two-faced Waffle) was posted.
+    Now nothing is posted unless every panel has a checked, clean picture."""
     from bot import imagegen
     made = []
-    # panel 1: faulty, unchecked, clean -> the clean third one; panel 2: unchecked x3 -> used, but flagged
-    verdicts = iter([["2 dogs instead of 1"], None, [], None, None, None])
+    verdicts = iter([["body drawn wrong: the dog has two faces"], ["2 cats instead of 1"], None,
+                     ["Waffle has 0 eye patches instead of 1"], ["doesn't show the story: x"]])
     _fake_pictures(monkeypatch, imagegen, verdicts, made)
     plan = planner.finalize(copy.deepcopy(SAMPLE))
-    plan["scenes"] = plan["scenes"][:2]
-    paths = imagegen.make_panels(plan, tmp_path)
-    assert len(made) == 6                                           # unchecked pictures get another try
-    assert Image.open(paths[0]).getpixel((0, 0))[0] == 120          # panel 1 uses the checked clean picture
-    assert plan["art_notes"][1] == ["unchecked"] and plan["art_checked"] is False
+    with pytest.raises(imagegen.ArtRejected, match="panel 1 had no clean, checked picture after 5 tries"):
+        imagegen.make_panels(plan, tmp_path)
+    assert len(made) == 5 and "art_checked" not in plan                # stops at panel 1, nothing marked ready
 
 
-def test_unchecked_beats_a_known_fault(monkeypatch, tmp_path):
-    from PIL import Image
+def test_unchecked_picture_never_goes_out(monkeypatch, tmp_path):
+    """Run of 23 Nov: a picture the check couldn't look at was used (it had two Waffles)."""
     from bot import imagegen
     made = []
-    verdicts = iter([["2 dogs instead of 1"], None, ["2 cats instead of 1"]])
-    _fake_pictures(monkeypatch, imagegen, verdicts, made)
+    _fake_pictures(monkeypatch, imagegen, iter([None] * 5), made)
     plan = planner.finalize(copy.deepcopy(SAMPLE))
-    plan["scenes"] = plan["scenes"][:1]
-    paths = imagegen.make_panels(plan, tmp_path)
-    assert Image.open(paths[0]).getpixel((0, 0))[0] == 80           # the second, not known to be wrong
+    with pytest.raises(imagegen.ArtRejected, match="couldn't be checked"):
+        imagegen.make_panels(plan, tmp_path)
 
 
 def test_vision_check_waits_out_the_rate_limit(monkeypatch):
@@ -394,7 +414,8 @@ def test_inspect_compares_with_the_script(monkeypatch, tmp_path):
 
         def json(self):   # a thinking model: reasoning first, then the answer
             return {"choices": [{"message": {"content": "<think>Two cats, I think.</think>" + json.dumps(
-                {"dogs": 1, "cats": 2, "dog_eye_patches": 2, "clothes": False, "writing": False})}}]}
+                {"dogs": 1, "cats": 2, "dog_faces": 1, "cat_faces": 2, "dog_eye_patches": 2, "bodies_ok": True,
+                 "clothes": False, "writing": False})}}]}
 
     monkeypatch.setattr(imagegen.requests, "post", lambda *a, **k: Reply())
     monkeypatch.setattr("time.sleep", lambda s: None)
@@ -403,7 +424,7 @@ def test_inspect_compares_with_the_script(monkeypatch, tmp_path):
     pic = tmp_path / "p.png"
     Image.new("RGB", (64, 64)).save(pic)
     faults = imagegen.inspect(pic, {"dog": {"expr": "happy"}, "cat": {"expr": "sleepy"}})
-    assert faults == ["2 cats instead of 1", "Waffle has 2 eye patches instead of 1"]
+    assert faults == ["2 cat faces instead of 1", "2 cats instead of 1", "Waffle has 2 eye patches instead of 1"]
 
     def down(*a, **k):
         raise RuntimeError("model not found")
@@ -435,8 +456,8 @@ def test_inspect_catches_the_wrong_action(monkeypatch, tmp_path):
 
         def json(self):
             return {"choices": [{"message": {"content": json.dumps(
-                {"dogs": 1, "cats": 1, "dog_eye_patches": 1, "clothes": False, "writing": False,
-                 "matches": False, "mismatch": "the sock is on the dog, not the cat"})}}]}
+                {"dogs": 1, "cats": 1, "dog_faces": 1, "cat_faces": 1, "dog_eye_patches": 1, "bodies_ok": True,
+                 "clothes": False, "writing": False, "matches": False, "mismatch": "the sock is on the dog, not the cat"})}}]}
 
     def post(*a, **k):
         asked["text"] = k["json"]["messages"][0]["content"][0]["text"]
@@ -454,3 +475,32 @@ def test_inspect_catches_the_wrong_action(monkeypatch, tmp_path):
     assert faults == ["doesn't show the story: the sock is on the dog, not the cat"]
     assert "The sock lands on Crumbs's head" in asked["text"]          # the model is told what should happen
     assert imagegen.check_prompt({"dog": {}}) == imagegen.CHECK        # no description, nothing extra asked
+
+
+def test_inspect_catches_a_two_faced_dog(monkeypatch, tmp_path):
+    """short-12 panel 1: one dog with two faces was counted as "1 dog" and passed the dog count."""
+    from PIL import Image
+    from bot import imagegen, keys
+    asked = {}
+
+    class Reply:
+        ok, status_code, text, headers = True, 200, "", {}
+
+        def json(self):
+            return {"choices": [{"message": {"content": json.dumps(
+                {"dogs": 1, "cats": 1, "dog_faces": 2, "cat_faces": 1, "dog_eye_patches": 1, "bodies_ok": False,
+                 "body_problem": "the dog has two faces", "clothes": False, "writing": False, "matches": True})}}]}
+
+    def post(*a, **k):
+        asked["text"] = k["json"]["messages"][0]["content"][0]["text"]
+        return Reply()
+
+    monkeypatch.setattr(imagegen.requests, "post", post)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    monkeypatch.setattr(keys.config, "GROQ_API_KEY", "gsk_x")
+    keys.reset()
+    pic = tmp_path / "p.png"
+    Image.new("RGB", (64, 64)).save(pic)
+    faults = imagegen.inspect(pic, {"dog": {"expr": "happy"}, "cat": {"expr": "sleepy"}, "picture": "x"})
+    assert faults == ["body drawn wrong: the dog has two faces", "2 dog faces instead of 1"]
+    assert "exactly one head and one face" in asked["text"] and "Ignore props" in asked["text"]

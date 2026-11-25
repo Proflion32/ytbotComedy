@@ -108,8 +108,8 @@ def main():
         try:
             plan["art"] = imagegen.make_panels(plan, out)
         except Exception as e:
-            sys.exit(f"[art] the picture generator is unavailable ({e}). No video this run rather than a "
-                     "different-looking one; the retry run will try again.")
+            sys.exit(f"[art] no video this run: {e}. Nothing is posted rather than a bad picture; "
+                     "the retry run will try again with a new story.")
     plan["art_style"] = "generated" if plan["art"] else "drawn"
     print(f"[art] this video's panels are {plan['art_style']}")
     all_words, clips, audios, t0 = [], [], [], 0.0
@@ -141,6 +141,10 @@ def main():
         return
     if plan["art_style"] != "generated":
         sys.exit("[upload] refusing to upload a video without generated pictures; unset the PANEL_ART variable")
+    if plan.get("art_checked") is not True:
+        sys.exit("[upload] refusing to upload: not every picture was checked and found clean")
+    if plan.get("review", {}).get("verdict") not in ("kept", "improved"):
+        sys.exit("[upload] refusing to upload: the story editor didn't finish")
     if plan["voice"] != "orpheus":
         sys.exit(f"[upload] refusing to upload a video voiced with '{plan['voice']}' (test voice); "
                  "unset the TTS_ENGINE variable")

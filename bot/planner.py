@@ -291,6 +291,26 @@ def _clean(plan: dict) -> dict:
 
 
 # ---------------- writing ----------------
+def _editor_plan(edited: dict) -> dict:
+    """The editor's script, in whatever reasonable shape it came back: under "plan" (as JSON or as text that
+    holds JSON), or the script itself without the wrapper. Raises if there is no usable script."""
+    better = edited.get("plan") if isinstance(edited, dict) else None
+    if isinstance(better, str):
+        from .llm import _extract_json
+        try:
+            better = _extract_json(better)
+        except Exception:
+            better = None
+    if not isinstance(better, dict) and isinstance(edited, dict) and isinstance(edited.get("scenes"), list):
+        better = edited
+    if not isinstance(better, dict):
+        raise PlanError("the editor sent back no script")
+    scenes = better.get("scenes")
+    if not isinstance(scenes, list) or not scenes or not all(isinstance(x, dict) for x in scenes):
+        raise PlanError("the editor's panels weren't in the right shape")
+    return better
+
+
 def write(themes: list[dict], history: list[dict], insights: dict, theme: dict | None = None) -> dict:
     """Draft -> check (one rewrite if needed) -> story editor -> check. Raises PlanError if no clean script."""
     theme = theme or choose_theme(themes, history, insights)
@@ -306,21 +326,27 @@ def write(themes: list[dict], history: list[dict], insights: dict, theme: dict |
     else:
         raise PlanError(f"script still broken after a rewrite: {feedback}")
 
-    try:
-        edited = llm.chat_json(EDITOR, json.dumps(draft, ensure_ascii=False), temperature=0.6)
-        better = edited.get("plan") or {}
-        if isinstance(better, dict) and not str(better.get("joke") or "").strip():
-            better["joke"] = draft.get("joke")      # the editor forgot to copy it across
-        better = _clean(better)
-        issues = problems(better)
-        if issues:
-            print(f"[plan] editor's version broke the rules ({'; '.join(issues)}); keeping the draft")
-            review = {"verdict": "kept-draft", "notes": "; ".join(issues)}
-        else:
-            draft, review = better, {"verdict": edited.get("verdict", "improved"), "notes": edited.get("notes", "")}
-    except Exception as e:   # the editor is a bonus; a clean draft is still a video
-        print(f"[plan] editor pass failed ({e}); keeping the draft")
-        review = {"verdict": "editor-failed", "notes": str(e)[:200]}
+    # the story editor is required: an unedited draft is never posted (run of 25 Nov). Two goes, then give up,
+    # and main.py tries a different adventure (or posts nothing that run).
+    failures = []
+    for go in range(2):
+        try:
+            edited = llm.chat_json(EDITOR, json.dumps(draft, ensure_ascii=False), temperature=0.6)
+            better = _editor_plan(edited)
+            if not str(better.get("joke") or "").strip():
+                better["joke"] = draft.get("joke")      # the editor forgot to copy it across
+            better = _clean(better)
+            issues = problems(better)
+            if issues:
+                raise PlanError(f"the editor's version broke the rules ({'; '.join(issues)})")
+        except Exception as e:
+            failures.append(str(e)[:200])
+            print(f"[plan] editor pass {go + 1} failed ({failures[-1]})")
+            continue
+        draft, review = better, {"verdict": edited.get("verdict", "improved"), "notes": edited.get("notes", "")}
+        break
+    else:
+        raise PlanError(f"the story editor failed twice ({' / '.join(failures)}); not using an unedited draft")
     return finalize(draft, theme, review)
 
 

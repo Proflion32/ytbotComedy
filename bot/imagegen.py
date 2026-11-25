@@ -105,14 +105,19 @@ def tidy(path: Path, size: int = 960) -> Path:
 
 CHECK = """You are checking a children's-book illustration against its brief. Look carefully and answer in JSON:
 {"dogs": how many dogs are in the picture, "cats": how many cats are in the picture,
+ "dog_faces": how many dog faces you can see, "cat_faces": how many cat faces you can see,
  "dog_eye_patches": how many of the dog's eyes are covered by a dark eye patch (0, 1 or 2; 0 if no dog),
+ "bodies_ok": true only if every animal has exactly one head and one face, the normal number of legs and paws,
+   and no merged, doubled, floating or missing body parts,
+ "body_problem": if not, a few words on what is wrong (for example "the dog has two faces"),
  "clothes": true if any animal wears clothes other than a red bandana (trousers, shoes, hats, glasses),
  "writing": true if the picture contains any written words or letters}"""
 
 MATCH = """
 The brief for this picture says: "{picture}"
 Waffle is the white dog and Crumbs is the grey cat. Also answer in the same JSON:
- "matches": true if the main thing the brief describes is clearly happening in the picture, to the right animal,
+ "matches": false only if the main action of the brief is missing, or it is happening to the wrong animal.
+   Ignore props, background objects and small details (a pot instead of a gnome still matches),
  "mismatch": if not, a few words on what is wrong (for example "the sock is on the dog, not the cat")
 Something the brief says an animal wears or holds does not count as clothes."""
 
@@ -159,7 +164,8 @@ def _ask_vision(payload: dict) -> "requests.Response":
 
 def inspect(path: Path, scene: dict) -> list[str] | None:
     """Has a vision model look at a generated picture and lists what's wrong with it (an extra cat, Waffle's
-    eye patch missing or doubled, clothes, writing, or the panel's action not shown). Returns None if the check itself couldn't be done."""
+    eye patch missing or doubled, a broken body or extra face, clothes, writing, or the panel's action not
+    shown). Returns None if the check itself couldn't be done."""
     import io
     from PIL import Image
     try:
@@ -182,6 +188,12 @@ def inspect(path: Path, scene: dict) -> list[str] | None:
         return None
     want_dog, want_cat = int(isinstance(scene.get("dog"), dict)), int(isinstance(scene.get("cat"), dict))
     faults = []
+    if seen.get("bodies_ok") is not True:
+        faults.append(f"body drawn wrong: {str(seen.get('body_problem') or 'heads, faces or limbs are off')[:120]}")
+    if seen.get("dog_faces", want_dog) != want_dog:
+        faults.append(f"{seen.get('dog_faces')} dog faces instead of {want_dog}")
+    if seen.get("cat_faces", want_cat) != want_cat:
+        faults.append(f"{seen.get('cat_faces')} cat faces instead of {want_cat}")
     if seen.get("dogs") != want_dog:
         faults.append(f"{seen.get('dogs')} dogs instead of {want_dog}")
     if seen.get("cats") != want_cat:
@@ -197,21 +209,26 @@ def inspect(path: Path, scene: dict) -> list[str] | None:
     return faults
 
 
-TRIES = 3     # pictures made per panel at most; the first one with nothing wrong is used
+TRIES = 5     # pictures made per panel at most; the first one that is checked and has nothing wrong is used
+
+
+class ArtRejected(RuntimeError):
+    """No clean, checked picture for a panel: the run stops and nothing is posted."""
 
 
 def make_panels(plan: dict, out_dir: Path) -> list[str]:
     """One generated picture per panel. Each picture is checked by a vision model and redone (up to TRIES
-    times) if a character is wrong; the best attempt is kept. Raises if a panel can't be generated at all:
-    there is no second style to fall back on, so the run stops and the next scheduled run tries again."""
+    times) until one is checked and has nothing wrong. If a panel never gets there, or the check can't run,
+    this raises and nothing is posted that run: no bad or unchecked picture ever goes out (25 Nov). The
+    retry run later in the day starts again with a new story."""
     import shutil
     import time
     if not (C.CF_ACCOUNT_ID and C.CF_API_TOKEN):
         raise RuntimeError("the CF_ACCOUNT_ID and CF_API_TOKEN secrets are not set")
     seed = sum(map(ord, plan.get("title", ""))) % 100000
-    paths, notes, checked = [], [], True
+    paths = []
     for i, scene in enumerate(plan["scenes"]):
-        target, error, best = out_dir / f"art_{i:02d}.png", None, None     # best = (faults, path, score)
+        target, error, good, seen = out_dir / f"art_{i:02d}.png", None, None, []
         for attempt in range(TRIES):
             trial = out_dir / f"art_{i:02d}_try{attempt + 1}.png"
             try:
@@ -219,30 +236,25 @@ def make_panels(plan: dict, out_dir: Path) -> list[str]:
                 tidy(trial)
             except Exception as e:
                 error = e
+                seen.append(f"try {attempt + 1}: couldn't be generated")
                 time.sleep(8 * (attempt + 1))
                 continue
             faults = inspect(trial, scene)
-            # ranking: checked and clean (0) beats unchecked (0.5), which beats any picture with a known fault
-            score = 0.5 if faults is None else len(faults)
-            if best is None or score < best[2]:
-                best = (faults, trial, score)
             if faults == []:    # checked and nothing wrong
+                good = trial
                 break
-            if faults is None:
-                print(f"[art] panel {i + 1} try {attempt + 1}: couldn't be checked; trying another picture")
-            else:
-                print(f"[art] panel {i + 1} try {attempt + 1}: {'; '.join(faults)}; trying again")
-        if best is None:
-            raise RuntimeError(f"panel {i + 1} couldn't be generated: {error}")
-        shutil.copy(best[1], target)
+            why = "couldn't be checked" if faults is None else "; ".join(faults)
+            seen.append(f"try {attempt + 1}: {why}")
+            print(f"[art] panel {i + 1} try {attempt + 1}: {why}; trying again")
+        if good is None:
+            detail = f" (last error: {error})" if error and len(seen) == TRIES and all("generated" in x for x in seen) else ""
+            raise ArtRejected(f"panel {i + 1} had no clean, checked picture after {TRIES} tries{detail}: "
+                              + " | ".join(seen))
+        shutil.copy(good, target)
         paths.append(str(target))
-        checked = checked and best[0] is not None
-        notes.append(best[0] if best[0] is not None else ["unchecked"])
-        status = ("" if best[0] == [] else " (UNCHECKED: the picture check couldn't run)" if best[0] is None
-                  else f" (best of {TRIES}, still: {'; '.join(best[0])})")
-        print(f"[art] panel {i + 1}/{len(plan['scenes'])} ready{status}")
-    plan["art_notes"] = notes
-    plan["art_checked"] = checked     # False = at least one panel went out without being checked
+        print(f"[art] panel {i + 1}/{len(plan['scenes'])} ready")
+    plan["art_notes"] = [[] for _ in paths]
+    plan["art_checked"] = True
     return paths
 
 
