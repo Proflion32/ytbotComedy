@@ -1,0 +1,17 @@
+[
+  {
+    "date": "2026-11-25",
+    "video_id": "5qbTyaJ7mXk",
+    "title": "The Rooftop Feather Lift",
+    "theme": "rooftop-quest",
+    "idea": "Scale the rooftop garden to retrieve the legendary wind-up feather",
+    "main_set": "forest",
+    "n_panels": 5,
+    "duration_s": 28.5,
+    "length_bucket": "25_40s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus"
+  }
+]
