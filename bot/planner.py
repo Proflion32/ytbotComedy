@@ -84,7 +84,9 @@ For each panel, describe the picture for the illustrator:
 Return JSON:
 {{"joke": "the one-sentence joke the story builds to",
   "title": "the adventure's name, under 50 characters, e.g. 'The Great Puddle Crossing'",
-  "description": "one funny line for the YouTube description",
+  "description": "1-2 short sentences for the YouTube description, written by {C.DOG_NAME} as 'I', in his
+  earnest adventurer voice, about his plan and how {C.CAT_NAME} ruined or stole it (don't give away the very
+  ending), e.g. 'I planned a daring rescue mission for one lost sock. {C.CAT_NAME} had other ideas.'",
   "tags": ["5-8 search tags"],
   "scenes": [{{"place": "...", "picture": "...", "dog": "excited", "cat": "sleepy", "bubbles": [{{"who": "cat",
   "kind": "speech", "text": "..."}}], "narration": "...", "tone": "..."}}]}}"""

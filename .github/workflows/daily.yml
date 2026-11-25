@@ -86,7 +86,7 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           # optional repo Variables (Settings -> Secrets and variables -> Actions -> Variables)
-          UPLOAD_PRIVACY: ${{ vars.UPLOAD_PRIVACY || 'private' }}
+          UPLOAD_PRIVACY: ${{ vars.UPLOAD_PRIVACY || 'public' }}
           ORPHEUS_VOICE: ${{ vars.ORPHEUS_VOICE }}
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
           CHANNEL_NAME: ${{ vars.CHANNEL_NAME }}
