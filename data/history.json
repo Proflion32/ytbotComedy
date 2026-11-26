@@ -1,0 +1,17 @@
+[
+  {
+    "date": "2026-11-26",
+    "video_id": "KJVxgg9WJn0",
+    "title": "The Echoing Bell Heist",
+    "theme": "windmill-bell-rescue",
+    "idea": "Retrieve the echoing bell from the abandoned windmill atop the meadow",
+    "main_set": "home",
+    "n_panels": 5,
+    "duration_s": 24.3,
+    "length_bucket": "under_25s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus"
+  }
+]
