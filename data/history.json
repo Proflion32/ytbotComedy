@@ -11,6 +11,21 @@
     "length_bucket": "under_25s",
     "selection_mode": "invented",
     "art_style": "generated",
+    "privacy": "private",
+    "voice": "orpheus"
+  },
+  {
+    "date": "2026-11-27",
+    "video_id": "muQBMXWcDo8",
+    "title": "The Glowing Net of Night",
+    "theme": "rooftop-firefly-caper",
+    "idea": "Capture the moonlit firefly swarm in the city rooftop garden",
+    "main_set": "forest",
+    "n_panels": 5,
+    "duration_s": 32.2,
+    "length_bucket": "25_40s",
+    "selection_mode": "invented",
+    "art_style": "generated",
     "privacy": "public",
     "voice": "orpheus"
   }
