@@ -28,5 +28,20 @@
     "art_style": "generated",
     "privacy": "public",
     "voice": "orpheus"
+  },
+  {
+    "date": "2026-11-27",
+    "video_id": "DA559jl6Avk",
+    "title": "Rainbow Sprinkler Chase",
+    "theme": "sprinkler-rainbow-quest",
+    "idea": "Fetch the garden sprinkler's rainbow water for a summer splash",
+    "main_set": "home",
+    "n_panels": 5,
+    "duration_s": 28.8,
+    "length_bucket": "25_40s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus"
   }
 ]
