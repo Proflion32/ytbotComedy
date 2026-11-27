@@ -211,24 +211,50 @@ def inspect(path: Path, scene: dict) -> list[str] | None:
 
 TRIES = 5     # pictures made per panel at most; the first one that is checked and has nothing wrong is used
 
+# how bad each kind of fault is when choosing the best of the tries (a broken body or an extra animal is far
+# worse than a missed eye patch, which is worse than a prop that doesn't match the story)
+SEVERITY = (("body drawn wrong", 10), ("faces instead of", 10), ("dogs instead of", 10), ("cats instead of", 10),
+            ("eye patches", 3), ("wearing clothes", 3), ("writing", 3), ("doesn't show the story", 1))
+
+
+def badness(faults: list[str]) -> int:
+    return sum(next((w for key, w in SEVERITY if key in f), 3) for f in faults)
+
 
 class ArtRejected(RuntimeError):
-    """No clean, checked picture for a panel: the run stops and nothing is posted."""
+    """A panel couldn't be drawn or checked at all (an outside service refused or was down): nothing is posted."""
+
+
+def keep_evidence(plan: dict, out_dir: Path, picture: Path, panel: int, attempt: int,
+                  faults: list[str] | None) -> None:
+    """Saves a small JPEG of every try in out/tries/ (uploaded with the run, even when nothing is posted) and
+    notes in plan["art_tries"] what the check said about it, so a rejected picture can be looked at later."""
+    from PIL import Image
+    try:
+        folder = out_dir / "tries"
+        folder.mkdir(exist_ok=True)
+        name = f"panel{panel}_try{attempt}.jpg"
+        Image.open(picture).convert("RGB").resize((640, 640)).save(folder / name, "JPEG", quality=85)
+        plan.setdefault("art_tries", []).append(
+            {"panel": panel, "try": attempt, "file": f"tries/{name}",
+             "check": "couldn't be checked" if faults is None else (faults or "clean")})
+    except Exception as e:      # evidence is a bonus; never let it stop a video
+        print(f"[art] couldn't keep a copy of panel {panel} try {attempt} ({e})")
 
 
 def make_panels(plan: dict, out_dir: Path) -> list[str]:
     """One generated picture per panel. Each picture is checked by a vision model and redone (up to TRIES
-    times) until one is checked and has nothing wrong. If a panel never gets there, or the check can't run,
-    this raises and nothing is posted that run: no bad or unchecked picture ever goes out (25 Nov). The
-    retry run later in the day starts again with a new story."""
+    times) until one is checked and has nothing wrong. If none comes out clean, the checked try with the least
+    serious faults is used. The run only stops (nothing posted) when an outside service gets in the way: the
+    generator refuses or is down for every try, or the check can't look at any of the tries."""
     import shutil
     import time
     if not (C.CF_ACCOUNT_ID and C.CF_API_TOKEN):
         raise RuntimeError("the CF_ACCOUNT_ID and CF_API_TOKEN secrets are not set")
     seed = sum(map(ord, plan.get("title", ""))) % 100000
-    paths = []
+    paths, notes = [], []
     for i, scene in enumerate(plan["scenes"]):
-        target, error, good, seen = out_dir / f"art_{i:02d}.png", None, None, []
+        target, error, best, unchecked = out_dir / f"art_{i:02d}.png", None, None, 0   # best = (score, faults, path)
         for attempt in range(TRIES):
             trial = out_dir / f"art_{i:02d}_try{attempt + 1}.png"
             try:
@@ -236,25 +262,31 @@ def make_panels(plan: dict, out_dir: Path) -> list[str]:
                 tidy(trial)
             except Exception as e:
                 error = e
-                seen.append(f"try {attempt + 1}: couldn't be generated")
+                print(f"[art] panel {i + 1} try {attempt + 1}: couldn't be generated ({str(e)[:200]})")
                 time.sleep(8 * (attempt + 1))
                 continue
             faults = inspect(trial, scene)
-            if faults == []:    # checked and nothing wrong
-                good = trial
+            keep_evidence(plan, out_dir, trial, i + 1, attempt + 1, faults)
+            if faults is None:
+                unchecked += 1
+                print(f"[art] panel {i + 1} try {attempt + 1}: couldn't be checked; trying another picture")
+                continue
+            if best is None or badness(faults) < best[0]:
+                best = (badness(faults), faults, trial)
+            if not faults:    # checked and nothing wrong
                 break
-            why = "couldn't be checked" if faults is None else "; ".join(faults)
-            seen.append(f"try {attempt + 1}: {why}")
-            print(f"[art] panel {i + 1} try {attempt + 1}: {why}; trying again")
-        if good is None:
-            detail = f" (last error: {error})" if error and len(seen) == TRIES and all("generated" in x for x in seen) else ""
-            raise ArtRejected(f"panel {i + 1} had no clean, checked picture after {TRIES} tries{detail}: "
-                              + " | ".join(seen))
-        shutil.copy(good, target)
+            print(f"[art] panel {i + 1} try {attempt + 1}: {'; '.join(faults)}; trying again")
+        if best is None:
+            why = (f"the picture check couldn't run ({unchecked} pictures unchecked)" if unchecked
+                   else f"the generator failed every time (last error: {error})")
+            raise ArtRejected(f"panel {i + 1}: {why}")
+        shutil.copy(best[2], target)
         paths.append(str(target))
-        print(f"[art] panel {i + 1}/{len(plan['scenes'])} ready")
-    plan["art_notes"] = [[] for _ in paths]
-    plan["art_checked"] = True
+        notes.append(best[1])
+        still = f" (best of {TRIES}, still: {'; '.join(best[1])})" if best[1] else ""
+        print(f"[art] panel {i + 1}/{len(plan['scenes'])} ready{still}")
+    plan["art_notes"] = notes
+    plan["art_checked"] = True        # every picture used was looked at by the check (faults are in art_notes)
     return paths
 
 

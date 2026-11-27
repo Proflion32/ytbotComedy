@@ -96,7 +96,7 @@ jobs:
           TTS_ENGINE: ${{ inputs.test_voice && 'espeak' || vars.TTS_ENGINE }}
         run: python main.py ${{ (inputs.dry_run || inputs.test_voice) && '--dry-run' || '' }} ${{ github.event_name == 'schedule' && '--once-a-day' || '' }}
 
-      - name: Keep the video as a downloadable artifact
+      - name: Keep the video, script and every picture try as a downloadable artifact
         if: always()
         uses: actions/upload-artifact@v6
         with:
@@ -104,6 +104,7 @@ jobs:
           path: |
             out/final.mp4
             out/plan.json
+            out/tries/
           retention-days: 14
           if-no-files-found: ignore
 

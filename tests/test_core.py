@@ -165,7 +165,16 @@ def test_write_uses_editor_and_falls_back(monkeypatch):
         return copy.deepcopy(SAMPLE)
 
     monkeypatch.setattr(planner.llm, "chat_json", broken_editor)
-    with pytest.raises(planner.PlanError, match="failed twice"):      # never an unedited draft (25 Nov)
+    p = planner.write(THEMES, [], {}, {"id": "mountain-climb", "idea": "x"})   # our own rules: use the draft
+    assert p["review"]["verdict"] == "kept-draft" and p["title"] == SAMPLE["title"]
+
+    def groq_down(system, user, **kw):
+        if system == planner.EDITOR:
+            raise RuntimeError("429 daily limit")
+        return copy.deepcopy(SAMPLE)
+
+    monkeypatch.setattr(planner.llm, "chat_json", groq_down)
+    with pytest.raises(RuntimeError, match="couldn't be reached"):            # an outside limit: stop
         planner.write(THEMES, [], {}, {"id": "mountain-climb", "idea": "x"})
 
 
@@ -249,7 +258,7 @@ def test_no_fallback_when_pictures_fail(monkeypatch, tmp_path):
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(imagegen.C, "CF_ACCOUNT_ID", "acc")
     monkeypatch.setattr(imagegen.C, "CF_API_TOKEN", "tok")
-    with pytest.raises(imagegen.ArtRejected, match="panel 1 had no clean"):
+    with pytest.raises(imagegen.ArtRejected, match="panel 1: the generator failed every time"):
         imagegen.make_panels(planner.finalize(copy.deepcopy(SAMPLE)), tmp_path)
     assert len(calls) == imagegen.TRIES == 5
 
@@ -326,27 +335,32 @@ def test_pictures_are_checked_and_the_best_kept(monkeypatch, tmp_path):
     assert plan["art_notes"] == [[], []] and plan["art_checked"] is True
 
 
-def test_a_panel_that_never_comes_out_clean_means_no_video(monkeypatch, tmp_path):
-    """short-12 panel 1: all three tries had faults and the least-bad one (a two-faced Waffle) was posted.
-    Now nothing is posted unless every panel has a checked, clean picture."""
+def test_no_clean_picture_uses_the_least_serious_fault(monkeypatch, tmp_path):
+    """27 Nov: our own quality bar never stops a video; the try with the least serious fault is used."""
+    from PIL import Image
     from bot import imagegen
     made = []
-    verdicts = iter([["body drawn wrong: the dog has two faces"], ["2 cats instead of 1"], None,
-                     ["Waffle has 0 eye patches instead of 1"], ["doesn't show the story: x"]])
+    verdicts = iter([["body drawn wrong: the cat has two heads", "2 cat faces instead of 1"],
+                     ["there is writing in the picture"], None,
+                     ["doesn't show the story: pot, not gnome"],          # least serious: try 4
+                     ["2 cats instead of 1"]])
     _fake_pictures(monkeypatch, imagegen, verdicts, made)
     plan = planner.finalize(copy.deepcopy(SAMPLE))
-    with pytest.raises(imagegen.ArtRejected, match="panel 1 had no clean, checked picture after 5 tries"):
-        imagegen.make_panels(plan, tmp_path)
-    assert len(made) == 5 and "art_checked" not in plan                # stops at panel 1, nothing marked ready
+    plan["scenes"] = plan["scenes"][:1]
+    paths = imagegen.make_panels(plan, tmp_path)
+    assert len(made) == 5 and Image.open(paths[0]).getpixel((0, 0))[0] == 160      # the fourth picture
+    assert plan["art_notes"] == [["doesn't show the story: pot, not gnome"]] and plan["art_checked"] is True
+    assert imagegen.badness(["body drawn wrong: x"]) > imagegen.badness(["there is writing in the picture"]) \
+        > imagegen.badness(["doesn't show the story: x"])
 
 
-def test_unchecked_picture_never_goes_out(monkeypatch, tmp_path):
-    """Run of 23 Nov: a picture the check couldn't look at was used (it had two Waffles)."""
+def test_check_unavailable_means_no_video(monkeypatch, tmp_path):
+    """An outside limit: if the check can't look at any try, nothing unchecked goes out."""
     from bot import imagegen
     made = []
     _fake_pictures(monkeypatch, imagegen, iter([None] * 5), made)
     plan = planner.finalize(copy.deepcopy(SAMPLE))
-    with pytest.raises(imagegen.ArtRejected, match="couldn't be checked"):
+    with pytest.raises(imagegen.ArtRejected, match="the picture check couldn't run"):
         imagegen.make_panels(plan, tmp_path)
 
 
@@ -504,3 +518,20 @@ def test_inspect_catches_a_two_faced_dog(monkeypatch, tmp_path):
     faults = imagegen.inspect(pic, {"dog": {"expr": "happy"}, "cat": {"expr": "sleepy"}, "picture": "x"})
     assert faults == ["body drawn wrong: the dog has two faces", "2 dog faces instead of 1"]
     assert "exactly one head and one face" in asked["text"] and "Ignore props" in asked["text"]
+
+
+def test_every_try_is_kept_as_evidence(monkeypatch, tmp_path):
+    """27 Nov: a run stopped and its pictures were lost, so nobody could see what the check flagged."""
+    from PIL import Image
+    from bot import imagegen
+    made = []
+    _fake_pictures(monkeypatch, imagegen, iter([["there is writing in the picture"], None, []]), made)
+    monkeypatch.setattr(imagegen, "tidy", lambda p, size=960: p)
+    plan = planner.finalize(copy.deepcopy(SAMPLE))
+    plan["scenes"] = plan["scenes"][:1]
+    imagegen.make_panels(plan, tmp_path)
+    files = sorted(p.name for p in (tmp_path / "tries").iterdir())
+    assert files == ["panel1_try1.jpg", "panel1_try2.jpg", "panel1_try3.jpg"]
+    assert Image.open(tmp_path / "tries" / "panel1_try1.jpg").size == (640, 640)
+    assert [t["check"] for t in plan["art_tries"]] == [["there is writing in the picture"], "couldn't be checked",
+                                                       "clean"]

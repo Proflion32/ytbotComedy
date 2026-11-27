@@ -86,6 +86,8 @@ def main():
             sys.exit("[plan] no usable script after three adventures")
     print(f"[plan] {plan['title']}  ({plan.get('theme')}, {len(plan['scenes'])} panels, editor: "
           f"{plan.get('review', {}).get('verdict', '-')})")
+    save_plan = lambda: (out / "plan.json").write_text(json.dumps(plan, indent=2, default=str, ensure_ascii=False))
+    save_plan()     # saved now so a run that stops later still leaves its script behind
 
     # 3. the narration, one clip per panel, all in the same voice (any failure stops the run)
     voiced, used = [], set()
@@ -108,8 +110,8 @@ def main():
         try:
             plan["art"] = imagegen.make_panels(plan, out)
         except Exception as e:
-            sys.exit(f"[art] no video this run: {e}. Nothing is posted rather than a bad picture; "
-                     "the retry run will try again with a new story.")
+            save_plan()     # with the record of every try, for out/tries/
+            sys.exit(f"[art] no video this run: {e}. The retry run will try again.")
     plan["art_style"] = "generated" if plan["art"] else "drawn"
     print(f"[art] this video's panels are {plan['art_style']}")
     all_words, clips, audios, t0 = [], [], [], 0.0
@@ -134,7 +136,7 @@ def main():
     if t0 > 175:
         sys.exit(f"video is {t0:.0f}s; Shorts must be under 3 minutes")
     assemble.final_render(out / "video.txt", out / "audio.txt", out / "captions.ass", final, t0)
-    (out / "plan.json").write_text(json.dumps(plan, indent=2, default=str, ensure_ascii=False))
+    save_plan()
     print(f"[done] {final} ({t0:.1f}s, voice: {plan['voice']})")
 
     if args.dry_run:
@@ -142,9 +144,7 @@ def main():
     if plan["art_style"] != "generated":
         sys.exit("[upload] refusing to upload a video without generated pictures; unset the PANEL_ART variable")
     if plan.get("art_checked") is not True:
-        sys.exit("[upload] refusing to upload: not every picture was checked and found clean")
-    if plan.get("review", {}).get("verdict") not in ("kept", "improved"):
-        sys.exit("[upload] refusing to upload: the story editor didn't finish")
+        sys.exit("[upload] refusing to upload: not every picture could be checked")
     if plan["voice"] != "orpheus":
         sys.exit(f"[upload] refusing to upload a video voiced with '{plan['voice']}' (test voice); "
                  "unset the TTS_ENGINE variable")

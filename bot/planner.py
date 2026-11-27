@@ -326,10 +326,10 @@ def write(themes: list[dict], history: list[dict], insights: dict, theme: dict |
     else:
         raise PlanError(f"script still broken after a rewrite: {feedback}")
 
-    # the story editor is required: an unedited draft is never posted (run of 25 Nov). Two goes, then give up,
-    # and main.py tries a different adventure (or posts nothing that run).
-    failures = []
-    for go in range(2):
+    # the story editor: three goes. If its versions keep breaking our own rules, the draft (which passed them)
+    # is used. Only if the editor can't be reached at all (an outside limit or outage) does this story stop.
+    review, broke, outside = None, [], None
+    for go in range(3):
         try:
             edited = llm.chat_json(EDITOR, json.dumps(draft, ensure_ascii=False), temperature=0.6)
             better = _editor_plan(edited)
@@ -339,14 +339,21 @@ def write(themes: list[dict], history: list[dict], insights: dict, theme: dict |
             issues = problems(better)
             if issues:
                 raise PlanError(f"the editor's version broke the rules ({'; '.join(issues)})")
-        except Exception as e:
-            failures.append(str(e)[:200])
-            print(f"[plan] editor pass {go + 1} failed ({failures[-1]})")
+        except PlanError as e:          # our own rules: try again, then fall back to the draft
+            broke.append(str(e)[:200])
+            print(f"[plan] editor pass {go + 1}: {broke[-1]}")
             continue
+        except Exception as e:          # Groq unreachable or out of allowance: stop this story
+            outside = e
+            print(f"[plan] editor pass {go + 1} couldn't reach the model ({str(e)[:200]})")
+            break
         draft, review = better, {"verdict": edited.get("verdict", "improved"), "notes": edited.get("notes", "")}
         break
-    else:
-        raise PlanError(f"the story editor failed twice ({' / '.join(failures)}); not using an unedited draft")
+    if review is None:
+        if outside is not None:
+            raise RuntimeError(f"the story editor couldn't be reached: {outside}")
+        review = {"verdict": "kept-draft", "notes": " / ".join(broke)}
+        print("[plan] using the draft: the editor's versions broke the rules three times")
     return finalize(draft, theme, review)
 
 
