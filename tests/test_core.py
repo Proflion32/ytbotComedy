@@ -543,3 +543,48 @@ def test_waffle_talks_plainly():
     for prompt in (planner.SYSTEM, planner.EDITOR):
         assert "grand name" not in prompt and "mission" not in prompt and "expedition" not in prompt
         assert "code names" in prompt and "plain everyday words" in prompt
+
+
+def test_names_never_reach_the_image_generator():
+    """short-18: "Crumbs" was written on a bucket and signed in a corner, because the prompt said "Crumbs"."""
+    from bot import imagegen
+    scene = {"place": "backyard near Waffle’s kennel", "dog": {"expr": "happy"}, "cat": {"expr": "annoyed"},
+             "picture": "Crumbs paws at a glittering garden gnome; Waffle watches, puzzled, holding Waffle's bucket"}
+    prompt = imagegen.panel_prompt(scene)
+    assert "Waffle" not in prompt and "Crumbs" not in prompt
+    assert "The cat paws at a glittering garden gnome; the dog watches" in prompt and "the dog's bucket" in prompt
+    assert "near the dog's kennel" in prompt
+
+
+def _check_reply(monkeypatch, answer):
+    from bot import imagegen, keys
+
+    class Reply:
+        ok, status_code, text, headers = True, 200, "", {}
+
+        def json(self):
+            return {"choices": [{"message": {"content": json.dumps(answer)}}]}
+
+    monkeypatch.setattr(imagegen.requests, "post", lambda *a, **k: Reply())
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    monkeypatch.setattr(keys.config, "GROQ_API_KEY", "gsk_x")
+    keys.reset()
+
+
+def test_check_catches_short_18_panel_2(monkeypatch, tmp_path):
+    """short-18 panel 2 passed as clean: the gnome was a little boy and Crumbs wore Waffle's bandana."""
+    from PIL import Image
+    from bot import imagegen
+    clean = {"dogs": 1, "cats": 1, "dog_faces": 1, "cat_faces": 1, "dog_eye_patches": 1, "bodies_ok": True,
+             "clothes": False, "cat_grey": True, "people": 0, "writing": False, "matches": True}
+    pic = tmp_path / "p.png"
+    Image.new("RGB", (64, 64)).save(pic)
+    scene = {"dog": {"expr": "happy"}, "cat": {"expr": "sleepy"}, "picture": "Crumbs paws at a garden gnome"}
+    _check_reply(monkeypatch, {**clean, "clothes": True, "people": 1, "cat_grey": False})
+    assert imagegen.inspect(pic, scene) == ["the cat isn't grey", "a person in the picture", "someone is wearing clothes"]
+    _check_reply(monkeypatch, clean)
+    assert imagegen.inspect(pic, scene) == []
+    _check_reply(monkeypatch, {**clean, "people": 1})        # a brief that asks for a person may show one
+    assert imagegen.inspect(pic, {**scene, "picture": "A farmer hands the dog an apple"}) == []
+    prompt = imagegen.check_prompt(scene)
+    assert "the cat wears anything at all" in prompt and '"people"' in prompt and '"cat_grey"' in prompt

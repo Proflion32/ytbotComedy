@@ -76,6 +76,9 @@ For each panel, describe the picture for the illustrator:
 - place: where it happens, in a few words (max 12), e.g. "a windy clifftop beside an old lighthouse".
 - picture: one sentence (8-30 words) saying exactly what we SEE: who is doing what, with which objects. Concrete
   and visual. No dialogue and no written words, signs or labels (the illustrator can't write).
+  Keep it one simple moment that's easy to draw: the two animals and a few everyday objects. No people. Tricky
+  things like mirrors, reflections, light beams or liquids doing tricks often come out wrong, so tell the joke
+  with things that are easy to see.
   Example: "{C.DOG_NAME} stands on tiptoe on a stool reaching for a jar while {C.CAT_NAME} sleeps inside the
   fruit bowl."
 - dog / cat: how each one looks in this panel, one of: {", ".join(EXPRESSIONS)}. Use null for one who isn't in

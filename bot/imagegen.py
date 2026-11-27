@@ -24,9 +24,9 @@ REFERENCES = ["waffle.png", "crumbs.png", "logo.png"]   # 0, 1: the clean refere
 STYLE = ("A children's storybook illustration drawn in soft wax crayon and watercolour on cream textured paper, "
          "with thick dark-brown crayon outlines, warm pastel colours and cute chubby characters. "
          "Keep exactly the art style and the two characters of the reference images.")
-DOG = ("Waffle the dog (the dog in image 0): a round white puppy with big floppy dark-brown ears, a dark-brown "
+DOG = ("The dog (the dog in image 0): a round white puppy with big floppy dark-brown ears, a dark-brown "
        "patch over one eye, a small black nose, pink cheeks, a short white tail and a red bandana tied round his neck")
-CAT = ("Crumbs the cat (the cat in image 1): a small scruffy grey cat with a white muzzle and white paws, messy "
+CAT = ("The cat (the cat in image 1): a small scruffy grey cat with a white muzzle and white paws, messy "
        "tufts of fur on her head, one folded ear, pink inner ears and long whiskers")
 ENDING = "Square picture filling the whole frame. No words, no letters, no speech bubbles, no border, no logo."
 
@@ -62,14 +62,24 @@ DOING = {
 }
 
 
+def unname(text: str) -> str:
+    """The characters' names never go to the image generator: given "Crumbs", it sometimes writes the word on
+    a bucket or signs it in a corner (short-18). The script's "Waffle" and "Crumbs" become "the dog"/"the cat"."""
+    import re
+    for name, plain in ((C.DOG_NAME, "the dog"), (C.CAT_NAME, "the cat")):
+        text = re.sub(rf"\b{re.escape(name)}['’]s\b", plain + "'s", text)
+        text = re.sub(rf"\b{re.escape(name)}\b", plain, text)
+    return re.sub(r"(^|[.!?]\s+)the (dog|cat)", lambda m: f"{m.group(1)}The {m.group(2)}", text)
+
+
 def panel_prompt(scene: dict) -> str:
     """Turns one panel of a script into a description for the image generator: the place and the picture as
     the script describes them, plus how each character looks (so they stay themselves) and their mood."""
-    place = str(scene.get("place") or "").strip().rstrip(".") or PLACES.get(scene.get("set"), PLACES["home"])
-    picture = str(scene.get("picture") or "").strip().rstrip(".")
+    place = unname(str(scene.get("place") or "").strip().rstrip(".")) or PLACES.get(scene.get("set"), PLACES["home"])
+    picture = unname(str(scene.get("picture") or "").strip().rstrip("."))
     who = [f"{look}, looking {FEELINGS.get(scene[name].get('expr'), 'calm').split(',')[0]}"
            for name, look in (("dog", DOG), ("cat", CAT)) if isinstance(scene.get(name), dict)]
-    side = " Waffle is on the left and Crumbs is on the right, full bodies visible." if len(who) == 2 else ""
+    side = " The dog is on the left and the cat is on the right, full bodies visible." if len(who) == 2 else ""
     cast = f" {'. '.join(who)}.{side}" if who else " There are no animals in this picture."
     action = f" What is happening: {picture}." if picture else ""
     return f"{STYLE} The scene: {place}.{cast}{action} {ENDING}"
@@ -110,7 +120,11 @@ CHECK = """You are checking a children's-book illustration against its brief. Lo
  "bodies_ok": true only if every animal has exactly one head and one face, the normal number of legs and paws,
    and no merged, doubled, floating or missing body parts,
  "body_problem": if not, a few words on what is wrong (for example "the dog has two faces"),
- "clothes": true if any animal wears clothes other than a red bandana (trousers, shoes, hats, glasses),
+ "clothes": true if the dog wears anything other than his red bandana, or the cat wears anything at all
+   (a bandana, collar, bow, hat, shoes, glasses),
+ "cat_grey": true if the cat's fur is grey (with a white muzzle and paws), false if it is another colour,
+ "people": how many humans or living human-like figures you see (a child, a man, a woman); a statue or toy
+   that clearly looks like an object doesn't count,
  "writing": true if the picture contains any written words or letters}"""
 
 MATCH = """
@@ -120,6 +134,11 @@ Waffle is the white dog and Crumbs is the grey cat. Also answer in the same JSON
    Ignore props, background objects and small details (a pot instead of a gnome still matches),
  "mismatch": if not, a few words on what is wrong (for example "the sock is on the dog, not the cat")
 Something the brief says an animal wears or holds does not count as clothes."""
+
+
+PERSON_WORDS = __import__("re").compile(
+    r"\b(person|people|man|woman|men|women|child|children|kid|kids|boy|girl|baby|farmer|chef|grandma|grandpa|"
+    r"owner|human|humans|crowd)\b", __import__("re").I)   # a brief that asks for a person may show one
 
 
 def check_prompt(scene: dict) -> str:
@@ -200,6 +219,11 @@ def inspect(path: Path, scene: dict) -> list[str] | None:
         faults.append(f"{seen.get('cats')} cats instead of {want_cat}")
     if want_dog and seen.get("dogs") == 1 and seen.get("dog_eye_patches") != 1:
         faults.append(f"Waffle has {seen.get('dog_eye_patches')} eye patches instead of 1")
+    if want_cat and seen.get("cat_grey") is False:
+        faults.append("the cat isn't grey")
+    if (seen.get("people") or 0) and not PERSON_WORDS.search(str(scene.get("picture") or "")):
+        n = seen.get("people")
+        faults.append("a person in the picture" if n == 1 else f"{n} people in the picture")
     if seen.get("clothes"):
         faults.append("someone is wearing clothes")
     if seen.get("writing"):
@@ -214,7 +238,8 @@ TRIES = 5     # pictures made per panel at most; the first one that is checked a
 # how bad each kind of fault is when choosing the best of the tries (a broken body or an extra animal is far
 # worse than a missed eye patch, which is worse than a prop that doesn't match the story)
 SEVERITY = (("body drawn wrong", 10), ("faces instead of", 10), ("dogs instead of", 10), ("cats instead of", 10),
-            ("eye patches", 3), ("wearing clothes", 3), ("writing", 3), ("doesn't show the story", 1))
+            ("in the picture", 5), ("eye patches", 3), ("wearing clothes", 3), ("isn't grey", 3), ("writing", 3),
+            ("doesn't show the story", 1))
 
 
 def badness(faults: list[str]) -> int:
