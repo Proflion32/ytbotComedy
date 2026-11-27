@@ -30,9 +30,11 @@ HASHTAGS = "#shorts #cute #catanddog #comic"
 HARSH = re.compile(r"\b(stupid|dumb|idiot|ugly|fat|hate|kill(ed|s|ing)?|dead|die[sd]?|blood|shut up)\b", re.I)
 
 CHARACTERS = f"""THE TWO CHARACTERS (keep them consistent in every story):
-- {C.DOG_NAME}, the dog, is the narrator ("I"). Adventurous and endlessly optimistic. He makes careful plans and
-  gives everything a grand name. Brave, a bit naive, takes the mission very seriously. He is never mean about
-  {C.CAT_NAME}; he's baffled, patient and secretly impressed.
+- {C.DOG_NAME}, the dog, is the narrator ("I"). Adventurous and endlessly optimistic: he loves trying things,
+  makes a plan and gets properly excited about it. Brave and a bit naive. He talks like a real, happy dog telling
+  a friend what happened today, in plain everyday words. He never gives plans, places or objects code names or
+  grand titles (no "Operation...", "I dubbed it...", "the Tower of..."). He is never mean about {C.CAT_NAME};
+  he's baffled, patient and secretly impressed.
 - {C.CAT_NAME}, the cat, is chaos. Untidy, easily distracted, naps at the worst moment, knocks things over, has
   total confidence and zero plan. She is unbothered by everything, speaks in short dry lines, and things
   somehow work out for her.
@@ -40,7 +42,7 @@ CHARACTERS = f"""THE TWO CHARACTERS (keep them consistent in every story):
   sunbeam): pick objects that belong to TODAY's place and goal."""
 
 SYSTEM = f"""You write "{C.CHANNEL_NAME}", a Shorts channel of storybook comics about a dog and a cat who go on
-tiny adventures together. The dog narrates in first person, like a diary of the expedition.
+tiny adventures together. The dog narrates in first person, telling you what happened, like a friend would.
 
 {CHARACTERS}
 
@@ -52,8 +54,8 @@ Story rules:
   {C.CAT_NAME}'s chaos, it escalates, and the LAST panel is the payoff: her chaos accidentally saves the day,
   the plan fails in a funny way, or the "treasure" turns out to be something small and sweet. End on a laugh
   or a warm beat, never a moral.
-- It should be funny, not just cute: the comedy is the gap between his serious expedition and her chaos.
-  Be specific (what exactly did she pack? what exactly went wrong?). Small stakes, treated as epic.
+- It should be funny, not just cute: the comedy is the gap between how hard he tries and her chaos.
+  Be specific (what exactly did she pack? what exactly went wrong?). Small, everyday stakes that matter a lot to him.
 - Short and spoken: {MIN_WORDS}-{MAX_WORDS} narration words in total, at most {PANEL_WORDS} per panel, short
   sentences. He calls her {C.CAT_NAME}.
 - Write it the way he'd tell a friend afterwards: full, natural sentences in the past tense. No semicolons, no
@@ -85,8 +87,8 @@ Return JSON:
 {{"joke": "the one-sentence joke the story builds to",
   "title": "the adventure's name, under 50 characters, e.g. 'The Great Puddle Crossing'",
   "description": "1-2 short sentences for the YouTube description, written by {C.DOG_NAME} as 'I', in his
-  earnest adventurer voice, about his plan and how {C.CAT_NAME} ruined or stole it (don't give away the very
-  ending), e.g. 'I planned a daring rescue mission for one lost sock. {C.CAT_NAME} had other ideas.'",
+  plain, excited voice, about what he tried and how {C.CAT_NAME} ruined or stole it (don't give away the very
+  ending), e.g. 'I just wanted my sock back from the laundry chute. {C.CAT_NAME} had other ideas.'",
   "tags": ["5-8 search tags"],
   "scenes": [{{"place": "...", "picture": "...", "dog": "excited", "cat": "sleepy", "bubbles": [{{"who": "cat",
   "kind": "speech", "text": "..."}}], "narration": "...", "tone": "..."}}]}}"""
@@ -98,8 +100,10 @@ tighter, then return it in the same JSON format.
 {CHARACTERS}
 
 Check, and fix in place:
-- Are they in character? He plans and narrates earnestly; she causes the chaos and stays unbothered. If the
+- Are they in character? He tries things and tells it keenly; she causes the chaos and stays unbothered. If the
   draft is only cute and nothing goes wrong, add the thing that goes wrong.
+- Does he sound real, like a happy dog telling a friend what happened, in plain everyday words? Remove any code
+  names or grand titles for plans, places or objects ("Operation...", "I dubbed it...", "the Tower of...").
 - Read "joke" first. Is it actually a surprise someone would retell? If not, write a better one and rebuild
   the story around it. Does the last panel deliver it, clearly, in the picture as well as the words?
 - Is there a clear goal in panel 1 and a real payoff in the last panel (a twist, not a summary or a moral)?
@@ -123,7 +127,7 @@ IDEAS = f"""You come up with adventures for "{C.CHANNEL_NAME}", a comic about a 
 
 {CHARACTERS}
 
-Invent ONE new adventure idea: a small goal that can be treated as an epic expedition and that gives the cat
+Invent ONE new adventure idea: a small, everyday goal a real dog would get excited about, that gives the cat
 room to cause chaos. Anything and anywhere is allowed, everyday or imaginary, as long as it is gentle and
 family-friendly with no real brands or people. It must be clearly different from everything already made
 (listed by the user): a different goal AND a different kind of place from the most recent ones.

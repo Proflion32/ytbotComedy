@@ -535,3 +535,11 @@ def test_every_try_is_kept_as_evidence(monkeypatch, tmp_path):
     assert Image.open(tmp_path / "tries" / "panel1_try1.jpg").size == (640, 640)
     assert [t["check"] for t in plan["art_tries"]] == [["there is writing in the picture"], "couldn't be checked",
                                                        "clean"]
+
+
+def test_waffle_talks_plainly():
+    """27 Nov: every script had "I called it Operation...", because the prompt told him to give everything a
+    grand name. He now talks in plain everyday words, and the writer and editor are told not to use code names."""
+    for prompt in (planner.SYSTEM, planner.EDITOR):
+        assert "grand name" not in prompt and "mission" not in prompt and "expedition" not in prompt
+        assert "code names" in prompt and "plain everyday words" in prompt
