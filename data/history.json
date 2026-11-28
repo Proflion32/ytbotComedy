@@ -26,7 +26,7 @@
     "length_bucket": "25_40s",
     "selection_mode": "invented",
     "art_style": "generated",
-    "privacy": "public",
+    "privacy": "private",
     "voice": "orpheus"
   },
   {
@@ -39,6 +39,21 @@
     "n_panels": 5,
     "duration_s": 28.8,
     "length_bucket": "25_40s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "private",
+    "voice": "orpheus"
+  },
+  {
+    "date": "2026-11-28",
+    "video_id": "UiiCXCWFW00",
+    "title": "Surfboard Stick Chase",
+    "theme": "beach-stick-quest",
+    "idea": "Find the ultimate beach stick for an epic fetch game",
+    "main_set": "beach",
+    "n_panels": 5,
+    "duration_s": 21.8,
+    "length_bucket": "under_25s",
     "selection_mode": "invented",
     "art_style": "generated",
     "privacy": "public",
