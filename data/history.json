@@ -58,5 +58,20 @@
     "art_style": "generated",
     "privacy": "public",
     "voice": "orpheus"
+  },
+  {
+    "date": "2026-11-29",
+    "video_id": "dQ5bACA-ehM",
+    "title": "The Sock Sneak",
+    "theme": "sock-safari",
+    "idea": "Sneak into the laundry room to fetch a missing sock",
+    "main_set": "home",
+    "n_panels": 5,
+    "duration_s": 25.3,
+    "length_bucket": "25_40s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus"
   }
 ]
