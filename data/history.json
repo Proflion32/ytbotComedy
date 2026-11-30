@@ -71,6 +71,21 @@
     "length_bucket": "25_40s",
     "selection_mode": "invented",
     "art_style": "generated",
+    "privacy": "private",
+    "voice": "orpheus"
+  },
+  {
+    "date": "2026-11-30",
+    "video_id": "pOdUIhzjLwA",
+    "title": "The Shiny Pinecone Hunt",
+    "theme": "pinecone-pursuit",
+    "idea": "I set out to find the shiniest pinecone for a treasure",
+    "main_set": "home",
+    "n_panels": 5,
+    "duration_s": 32.2,
+    "length_bucket": "25_40s",
+    "selection_mode": "invented",
+    "art_style": "generated",
     "privacy": "public",
     "voice": "orpheus"
   }
