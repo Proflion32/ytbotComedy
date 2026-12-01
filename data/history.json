@@ -103,5 +103,20 @@
     "art_style": "generated",
     "privacy": "public",
     "voice": "orpheus"
+  },
+  {
+    "date": "2026-12-02",
+    "video_id": "IP9OBu1qUPs",
+    "title": "Attic Squeak Hunt",
+    "theme": "attic-squeak",
+    "idea": "Explore the attic to find the legendary squeaky toy.",
+    "main_set": "home",
+    "n_panels": 5,
+    "duration_s": 26.8,
+    "length_bucket": "25_40s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus"
   }
 ]
