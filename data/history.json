@@ -88,5 +88,20 @@
     "art_style": "generated",
     "privacy": "public",
     "voice": "orpheus"
+  },
+  {
+    "date": "2026-12-01",
+    "video_id": "Fn09NWtCvGU",
+    "title": "Fluff Pillow Surprise",
+    "theme": "dandelion-fluff-quest",
+    "idea": "Collect fresh dandelion fluff for a wind‑chime at the town park",
+    "main_set": "forest",
+    "n_panels": 5,
+    "duration_s": 24.5,
+    "length_bucket": "under_25s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus"
   }
 ]
