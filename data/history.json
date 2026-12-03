@@ -133,5 +133,20 @@
     "art_style": "generated",
     "privacy": "public",
     "voice": "orpheus"
+  },
+  {
+    "date": "2026-12-04",
+    "video_id": "u0C9VDdrkrc",
+    "title": "Frozen Pizza Box Chase",
+    "theme": "pizza-box-chase",
+    "idea": "Chase the rolling pizza box down the grocery aisle",
+    "main_set": "home",
+    "n_panels": 5,
+    "duration_s": 28.2,
+    "length_bucket": "25_40s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus"
   }
 ]
