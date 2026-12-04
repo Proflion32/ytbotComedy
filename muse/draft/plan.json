@@ -204,7 +204,9 @@
     [],
     [],
     [],
-    [],
+    [
+      "Waffle has 2 eye patches instead of 1"
+    ],
     []
   ],
   "art_checked": true,
@@ -212,7 +214,7 @@
     0,
     0,
     0,
-    0,
+    1,
     0
   ],
   "art": [

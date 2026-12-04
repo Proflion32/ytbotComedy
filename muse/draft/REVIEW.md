@@ -35,8 +35,8 @@ Joke: I spent all day building a leaf mountain, and it turned into Crumbs’s th
 - Picture: Crumbs leaps onto the mound, claws digging, the pile wobbling and beginning to collapse. Waffle watches, eyes wide.
 - Narration: She leapt onto the mound, and the whole thing wobbed and fell.
 - Bubbles: cat: Mine
-- Automatic check: clean
-- Redraws so far: 0
+- Automatic check: Waffle has 2 eye patches instead of 1
+- Redraws so far: 1
 
 ## Panel 5: panel5.jpg
 

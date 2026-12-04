@@ -1,1 +1,1 @@
-2026-12-04 13:48 UTC: draft done. drafted 'Leaf Pile Quest' with 5 panels; see muse/draft/REVIEW.md
+2026-12-04 14:08 UTC: redraw done. redrew panel 4 (redraw 1); automatic check: Waffle has 2 eye patches instead of 1
