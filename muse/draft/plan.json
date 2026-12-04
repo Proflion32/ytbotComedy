@@ -205,9 +205,7 @@
     [],
     [],
     [
-      "body drawn wrong: there are two cats instead of one",
-      "2 cat faces instead of 1",
-      "2 cats instead of 1"
+      "Waffle has 2 eye patches instead of 1"
     ],
     []
   ],
@@ -216,7 +214,7 @@
     0,
     0,
     0,
-    3,
+    4,
     0
   ],
   "art": [
