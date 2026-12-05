@@ -14,5 +14,21 @@
     "privacy": "public",
     "voice": "orpheus",
     "made_by": "daily"
+  },
+  {
+    "date": "2026-12-05",
+    "video_id": "nAHAF33JVzg",
+    "title": "Leaf Pile Quest",
+    "theme": "leaf-pile-quest",
+    "idea": "Gather fallen leaves for a crunchy pile in the backyard",
+    "main_set": "home",
+    "n_panels": 5,
+    "duration_s": 26.4,
+    "length_bucket": "25_40s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus",
+    "made_by": "muse"
   }
 ]
