@@ -30,5 +30,21 @@
     "privacy": "public",
     "voice": "orpheus",
     "made_by": "muse"
+  },
+  {
+    "date": "2026-12-06",
+    "video_id": "XmEV_jOYBcY",
+    "title": "The Perfect Stick Quest",
+    "theme": "creek-stick-quest",
+    "idea": "Finding the perfect stick at the creek",
+    "main_set": "home",
+    "n_panels": 5,
+    "duration_s": 23.1,
+    "length_bucket": "under_25s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus",
+    "made_by": "daily"
   }
 ]
