@@ -46,5 +46,21 @@
     "privacy": "public",
     "voice": "orpheus",
     "made_by": "daily"
+  },
+  {
+    "date": "2026-12-07",
+    "video_id": "Rrr67mBPUSI",
+    "title": "Sunbeam Shuffle",
+    "theme": "balcony-sunbeam",
+    "idea": "I hunt the coziest sunbeam on the balcony while Crumbs knocks over the vase",
+    "main_set": "home",
+    "n_panels": 4,
+    "duration_s": 20.1,
+    "length_bucket": "under_25s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus",
+    "made_by": "daily"
   }
 ]
