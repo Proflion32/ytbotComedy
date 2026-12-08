@@ -1,0 +1,275 @@
+{
+  "joke": "I spent the whole afternoon building a cord net to catch the balloon, and Crumbs tangled it into a knot that caught herself instead.",
+  "title": "The Balloon Net Tangle",
+  "description": "I tried to trap a floating balloon with a laundry basket, but Crumbs turned the cords into a knot that caught her instead.\n\nA dog with a plan. A cat with crumbs. One tiny adventure a day.\n#shorts #cute #catanddog #comic",
+  "tags": [
+    "balloon chase",
+    "living room",
+    "dog cat duo",
+    "Waffle and Crumbs",
+    "funny pet adventure",
+    "cord chaos",
+    "shorts",
+    "cute animation",
+    "cat and dog",
+    "cute comic",
+    "funny animals",
+    "wholesome",
+    "hand drawn"
+  ],
+  "scenes": [
+    {
+      "place": "living room, rug and couch",
+      "picture": "Waffle stands on a rug, eyes on a bright red balloon floating near the ceiling, Crumbs naps on a couch.",
+      "dog": {
+        "expr": "excited",
+        "arms": "down",
+        "pose": "stand",
+        "extra": [],
+        "look": "auto"
+      },
+      "cat": {
+        "expr": "neutral",
+        "arms": "down",
+        "pose": "stand",
+        "extra": [],
+        "look": "auto"
+      },
+      "bubbles": [],
+      "narration": "I saw the bright red balloon bobbing near the ceiling and got excited to catch it.",
+      "tone": "excited",
+      "set": "home"
+    },
+    {
+      "place": "living room, carpet and coffee table",
+      "picture": "Waffle drags a white laundry basket across the carpet toward the balloon, while Crumbs watches from the coffee table.",
+      "dog": {
+        "expr": "determined",
+        "arms": "down",
+        "pose": "stand",
+        "extra": [],
+        "look": "auto"
+      },
+      "cat": {
+        "expr": "sleepy",
+        "arms": "down",
+        "pose": "flop",
+        "extra": [],
+        "look": "auto"
+      },
+      "bubbles": [],
+      "narration": "I grabbed a laundry basket, thinking it could work as a quick net.",
+      "tone": "casual",
+      "set": "home"
+    },
+    {
+      "place": "living room, TV stand",
+      "picture": "Crumbs leaps onto a TV stand, batting at tangled power cords that coil around the basket, causing it to wobble.",
+      "dog": {
+        "expr": "shocked",
+        "arms": "down",
+        "pose": "stand",
+        "extra": [],
+        "look": "auto"
+      },
+      "cat": {
+        "expr": "mischief",
+        "arms": "down",
+        "pose": "stand",
+        "extra": [],
+        "look": "auto"
+      },
+      "bubbles": [
+        {
+          "who": "cat",
+          "kind": "speech",
+          "text": "Oops."
+        }
+      ],
+      "narration": "Crumbs leapt onto the TV stand and started tangling the power cords around the basket.",
+      "tone": "dramatic",
+      "set": "home"
+    },
+    {
+      "place": "living room, above the basket",
+      "picture": "The balloon hits the knot of cords, gets caught, and hangs motionless above the basket.",
+      "dog": {
+        "expr": "shocked",
+        "arms": "down",
+        "pose": "stand",
+        "extra": [],
+        "look": "auto"
+      },
+      "cat": {
+        "expr": "neutral",
+        "arms": "down",
+        "pose": "stand",
+        "extra": [],
+        "look": "auto"
+      },
+      "bubbles": [],
+      "narration": "The balloon drifted into the knot and got stuck, hanging motionless above the basket.",
+      "tone": "building suspense",
+      "set": "home"
+    },
+    {
+      "place": "living room, tangled cords",
+      "picture": "Crumbs perches proudly on the tangled cords, the balloon now a hanging decoration, and Waffle smiles, shaking his head.",
+      "dog": {
+        "expr": "happy",
+        "arms": "down",
+        "pose": "stand",
+        "extra": [],
+        "look": "auto"
+      },
+      "cat": {
+        "expr": "proud",
+        "arms": "down",
+        "pose": "stand",
+        "extra": [],
+        "look": "auto"
+      },
+      "bubbles": [],
+      "narration": "All my effort, and Crumbs just made a knot that caught herself instead of the balloon.",
+      "tone": "warm",
+      "set": "home"
+    }
+  ],
+  "header": "The Balloon Net Tangle",
+  "theme": "balloon-chase",
+  "idea": "Chasing the bouncing balloon in the living room while Crumbs tangles cords",
+  "selection_mode": "invented",
+  "review": {
+    "verdict": "improved",
+    "notes": " tightened narration, added clear chaos and punchline, kept character voices, ensured word limits"
+  },
+  "main_set": "home",
+  "made_by": "muse",
+  "art_tries": [
+    {
+      "panel": 1,
+      "try": 1,
+      "file": "tries/panel1_try1.jpg",
+      "check": [
+        "someone is wearing clothes",
+        "doesn't show the story: cat is on rug, not couch"
+      ]
+    },
+    {
+      "panel": 1,
+      "try": 2,
+      "file": "tries/panel1_try2.jpg",
+      "check": [
+        "doesn't show the story: cat is on the rug, not the couch"
+      ]
+    },
+    {
+      "panel": 1,
+      "try": 3,
+      "file": "tries/panel1_try3.jpg",
+      "check": [
+        "doesn't show the story: cat is on rug, not couch"
+      ]
+    },
+    {
+      "panel": 2,
+      "try": 1,
+      "file": "tries/panel2_try1.jpg",
+      "check": [
+        "Waffle has 2 eye patches instead of 1",
+        "doesn't show the story: no balloon in the picture"
+      ]
+    },
+    {
+      "panel": 2,
+      "try": 2,
+      "file": "tries/panel2_try2.jpg",
+      "check": [
+        "body drawn wrong: duplicated animals",
+        "2 dog faces instead of 1",
+        "2 cat faces instead of 1",
+        "2 dogs instead of 1",
+        "2 cats instead of 1"
+      ]
+    },
+    {
+      "panel": 2,
+      "try": 3,
+      "file": "tries/panel2_try3.jpg",
+      "check": "clean"
+    },
+    {
+      "panel": 3,
+      "try": 1,
+      "file": "tries/panel3_try1.jpg",
+      "check": [
+        "Waffle has 2 eye patches instead of 1"
+      ]
+    },
+    {
+      "panel": 3,
+      "try": 2,
+      "file": "tries/panel3_try2.jpg",
+      "check": [
+        "Waffle has 2 eye patches instead of 1"
+      ]
+    },
+    {
+      "panel": 3,
+      "try": 3,
+      "file": "tries/panel3_try3.jpg",
+      "check": [
+        "2 cat faces instead of 1",
+        "2 cats instead of 1",
+        "someone is wearing clothes",
+        "doesn't show the story: Cat is sitting on the floor, not leaping onto the TV stand"
+      ]
+    },
+    {
+      "panel": 4,
+      "try": 1,
+      "file": "tries/panel4_try1.jpg",
+      "check": "clean"
+    },
+    {
+      "panel": 5,
+      "try": 1,
+      "file": "tries/panel5_try1.jpg",
+      "check": [
+        "doesn't show the story: cat is sitting on the floor, not perched on the cords"
+      ]
+    },
+    {
+      "panel": 5,
+      "try": 2,
+      "file": "tries/panel5_try2.jpg",
+      "check": "clean"
+    }
+  ],
+  "art_notes": [
+    [
+      "doesn't show the story: cat is on the rug, not the couch"
+    ],
+    [],
+    [
+      "Waffle has 2 eye patches instead of 1"
+    ],
+    [],
+    []
+  ],
+  "art_checked": true,
+  "redraws": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "art": [
+    "muse/draft/panel1.jpg",
+    "muse/draft/panel2.jpg",
+    "muse/draft/panel3.jpg",
+    "muse/draft/panel4.jpg",
+    "muse/draft/panel5.jpg"
+  ]
+}
