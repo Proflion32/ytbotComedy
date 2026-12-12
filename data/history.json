@@ -108,5 +108,21 @@
     "privacy": "public",
     "voice": "orpheus",
     "made_by": "daily"
+  },
+  {
+    "date": "2026-12-13",
+    "video_id": "_e_MMEjbSD0",
+    "title": "Butterfly Chase and the Toppled Pot",
+    "theme": "butterfly-chase",
+    "idea": "I chase a bright butterfly through the garden while Crumbs topples pots",
+    "main_set": "forest",
+    "n_panels": 5,
+    "duration_s": 24.3,
+    "length_bucket": "under_25s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus",
+    "made_by": "daily"
   }
 ]
