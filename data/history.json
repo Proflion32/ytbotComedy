@@ -91,7 +91,17 @@
     "art_style": "generated",
     "privacy": "public",
     "voice": "orpheus",
-    "made_by": "daily"
+    "made_by": "daily",
+    "metrics": {
+      "views": 0,
+      "avg_view_pct": 0.0,
+      "avg_view_s": 0.0,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "subs": 0,
+      "window": "2026-12-07..2026-12-10"
+    }
   },
   {
     "date": "2026-12-12",
@@ -119,6 +129,22 @@
     "n_panels": 5,
     "duration_s": 24.3,
     "length_bucket": "under_25s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus",
+    "made_by": "daily"
+  },
+  {
+    "date": "2026-12-14",
+    "video_id": "CslLl1mQgiE",
+    "title": "The Great Bathtub Bubble Chase",
+    "theme": "bubble-bath-adventure",
+    "idea": "I chase the biggest bubble in the bathtub while Crumbs splashes",
+    "main_set": "home",
+    "n_panels": 5,
+    "duration_s": 27.6,
+    "length_bucket": "25_40s",
     "selection_mode": "invented",
     "art_style": "generated",
     "privacy": "public",

@@ -1,6 +1,116 @@
 {
-  "updated": "2026-12-12",
-  "n_scored": 3,
+  "updated": "2026-12-13",
+  "n_scored": 4,
   "window_days": 4,
-  "note": "Need 4+ public videos with a completed 4-day window before steering; exploring evenly until then."
+  "by_theme": {
+    "sandcastle-guard": {
+      "n": 1,
+      "mean_score": 0.0,
+      "shrunk_score": 0.0
+    },
+    "leaf-pile-quest": {
+      "n": 1,
+      "mean_score": 0.0,
+      "shrunk_score": 0.0
+    },
+    "creek-stick-quest": {
+      "n": 1,
+      "mean_score": 0.0,
+      "shrunk_score": 0.0
+    },
+    "balcony-sunbeam": {
+      "n": 1,
+      "mean_score": 0.0,
+      "shrunk_score": 0.0
+    }
+  },
+  "by_setting": {
+    "forest": {
+      "n": 1,
+      "mean_score": 0.0,
+      "shrunk_score": 0.0
+    },
+    "home": {
+      "n": 3,
+      "mean_score": 0.0,
+      "shrunk_score": 0.0
+    }
+  },
+  "by_panels": {
+    "5": {
+      "n": 3,
+      "mean_score": 0.0,
+      "shrunk_score": 0.0
+    },
+    "4": {
+      "n": 1,
+      "mean_score": 0.0,
+      "shrunk_score": 0.0
+    }
+  },
+  "by_length": {
+    "under_25s": {
+      "n": 3,
+      "mean_score": 0.0,
+      "shrunk_score": 0.0
+    },
+    "25_40s": {
+      "n": 1,
+      "mean_score": 0.0,
+      "shrunk_score": 0.0
+    }
+  },
+  "top_videos": [
+    {
+      "title": "Sandcastle Guard Duty",
+      "theme": "sandcastle-guard",
+      "views": 0,
+      "avg_view_pct": 0.0,
+      "score": 0.0
+    },
+    {
+      "title": "Leaf Pile Quest",
+      "theme": "leaf-pile-quest",
+      "views": 0,
+      "avg_view_pct": 0.0,
+      "score": 0.0
+    },
+    {
+      "title": "The Perfect Stick Quest",
+      "theme": "creek-stick-quest",
+      "views": 0,
+      "avg_view_pct": 0.0,
+      "score": 0.0
+    },
+    {
+      "title": "Sunbeam Shuffle",
+      "theme": "balcony-sunbeam",
+      "views": 0,
+      "avg_view_pct": 0.0,
+      "score": 0.0
+    }
+  ],
+  "bottom_videos": [
+    {
+      "title": "Leaf Pile Quest",
+      "theme": "leaf-pile-quest",
+      "views": 0,
+      "avg_view_pct": 0.0,
+      "score": 0.0
+    },
+    {
+      "title": "The Perfect Stick Quest",
+      "theme": "creek-stick-quest",
+      "views": 0,
+      "avg_view_pct": 0.0,
+      "score": 0.0
+    },
+    {
+      "title": "Sunbeam Shuffle",
+      "theme": "balcony-sunbeam",
+      "views": 0,
+      "avg_view_pct": 0.0,
+      "score": 0.0
+    }
+  ]
 }
