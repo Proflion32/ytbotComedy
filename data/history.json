@@ -150,5 +150,21 @@
     "privacy": "public",
     "voice": "orpheus",
     "made_by": "daily"
+  },
+  {
+    "date": "2026-12-15",
+    "video_id": "KMOR33dbSyQ",
+    "title": "Rolling Pin Run",
+    "theme": "rolling-pin-chase",
+    "idea": "I chase a rolling pin across the kitchen while Crumbs creates chaos",
+    "main_set": "kitchen",
+    "n_panels": 5,
+    "duration_s": 24.7,
+    "length_bucket": "under_25s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus",
+    "made_by": "daily"
   }
 ]
