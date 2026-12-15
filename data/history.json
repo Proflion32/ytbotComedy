@@ -166,5 +166,21 @@
     "privacy": "public",
     "voice": "orpheus",
     "made_by": "daily"
+  },
+  {
+    "date": "2026-12-16",
+    "video_id": "ZrAgleVKi5Q",
+    "title": "Pantry Treasure Hunt",
+    "theme": "pantry-treasure",
+    "idea": "I hunt for hidden treats in the pantry while Crumbs topples jars",
+    "main_set": "kitchen",
+    "n_panels": 5,
+    "duration_s": 20.9,
+    "length_bucket": "under_25s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus",
+    "made_by": "daily"
   }
 ]
