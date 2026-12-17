@@ -182,5 +182,21 @@
     "privacy": "public",
     "voice": "orpheus",
     "made_by": "daily"
+  },
+  {
+    "date": "2026-12-17",
+    "video_id": "_QkEvrsU_Ms",
+    "title": "Mud Crown Meadow Mix-up",
+    "theme": "daisy-crown-quest",
+    "idea": "I gather bright daisies for a flower crown in the meadow",
+    "main_set": "home",
+    "n_panels": 5,
+    "duration_s": 28.4,
+    "length_bucket": "25_40s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus",
+    "made_by": "daily"
   }
 ]
