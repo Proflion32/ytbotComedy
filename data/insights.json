@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-17",
-  "n_scored": 4,
+  "updated": "2026-12-18",
+  "n_scored": 6,
   "window_days": 4,
   "by_theme": {
     "sandcastle-guard": {
@@ -22,23 +22,33 @@
       "n": 1,
       "mean_score": 0.0,
       "shrunk_score": 0.0
-    }
-  },
-  "by_setting": {
-    "forest": {
+    },
+    "laundry-basket-fetch": {
       "n": 1,
       "mean_score": 0.0,
       "shrunk_score": 0.0
     },
+    "butterfly-chase": {
+      "n": 1,
+      "mean_score": 0.0,
+      "shrunk_score": 0.0
+    }
+  },
+  "by_setting": {
+    "forest": {
+      "n": 2,
+      "mean_score": 0.0,
+      "shrunk_score": 0.0
+    },
     "home": {
-      "n": 3,
+      "n": 4,
       "mean_score": 0.0,
       "shrunk_score": 0.0
     }
   },
   "by_panels": {
     "5": {
-      "n": 3,
+      "n": 5,
       "mean_score": 0.0,
       "shrunk_score": 0.0
     },
@@ -50,12 +60,12 @@
   },
   "by_length": {
     "under_25s": {
-      "n": 3,
+      "n": 4,
       "mean_score": 0.0,
       "shrunk_score": 0.0
     },
     "25_40s": {
-      "n": 1,
+      "n": 2,
       "mean_score": 0.0,
       "shrunk_score": 0.0
     }
@@ -88,26 +98,33 @@
       "views": 0,
       "avg_view_pct": 0.0,
       "score": 0.0
+    },
+    {
+      "title": "The Squeaky Sock Symphony",
+      "theme": "laundry-basket-fetch",
+      "views": 0,
+      "avg_view_pct": 0.0,
+      "score": 0.0
     }
   ],
   "bottom_videos": [
     {
-      "title": "Leaf Pile Quest",
-      "theme": "leaf-pile-quest",
-      "views": 0,
-      "avg_view_pct": 0.0,
-      "score": 0.0
-    },
-    {
-      "title": "The Perfect Stick Quest",
-      "theme": "creek-stick-quest",
-      "views": 0,
-      "avg_view_pct": 0.0,
-      "score": 0.0
-    },
-    {
       "title": "Sunbeam Shuffle",
       "theme": "balcony-sunbeam",
+      "views": 0,
+      "avg_view_pct": 0.0,
+      "score": 0.0
+    },
+    {
+      "title": "The Squeaky Sock Symphony",
+      "theme": "laundry-basket-fetch",
+      "views": 0,
+      "avg_view_pct": 0.0,
+      "score": 0.0
+    },
+    {
+      "title": "Butterfly Chase and the Toppled Pot",
+      "theme": "butterfly-chase",
       "views": 0,
       "avg_view_pct": 0.0,
       "score": 0.0
