@@ -1,110 +1,115 @@
 {
-  "updated": "2026-12-18",
-  "n_scored": 6,
+  "updated": "2026-12-19",
+  "n_scored": 7,
   "window_days": 4,
   "by_theme": {
     "sandcastle-guard": {
       "n": 1,
-      "mean_score": 0.0,
-      "shrunk_score": 0.0
+      "mean_score": -0.184,
+      "shrunk_score": -0.061
     },
     "leaf-pile-quest": {
       "n": 1,
-      "mean_score": 0.0,
-      "shrunk_score": 0.0
+      "mean_score": -0.184,
+      "shrunk_score": -0.061
     },
     "creek-stick-quest": {
       "n": 1,
-      "mean_score": 0.0,
-      "shrunk_score": 0.0
+      "mean_score": -0.184,
+      "shrunk_score": -0.061
     },
     "balcony-sunbeam": {
       "n": 1,
-      "mean_score": 0.0,
-      "shrunk_score": 0.0
+      "mean_score": -0.184,
+      "shrunk_score": -0.061
     },
     "laundry-basket-fetch": {
       "n": 1,
-      "mean_score": 0.0,
-      "shrunk_score": 0.0
+      "mean_score": -0.184,
+      "shrunk_score": -0.061
     },
     "butterfly-chase": {
       "n": 1,
-      "mean_score": 0.0,
-      "shrunk_score": 0.0
+      "mean_score": -0.184,
+      "shrunk_score": -0.061
+    },
+    "bubble-bath-adventure": {
+      "n": 1,
+      "mean_score": 1.102,
+      "shrunk_score": 0.367
     }
   },
   "by_setting": {
     "forest": {
       "n": 2,
-      "mean_score": 0.0,
-      "shrunk_score": 0.0
+      "mean_score": -0.184,
+      "shrunk_score": -0.092
     },
     "home": {
-      "n": 4,
-      "mean_score": 0.0,
-      "shrunk_score": 0.0
+      "n": 5,
+      "mean_score": 0.073,
+      "shrunk_score": 0.052
     }
   },
   "by_panels": {
     "5": {
-      "n": 5,
-      "mean_score": 0.0,
-      "shrunk_score": 0.0
+      "n": 6,
+      "mean_score": 0.03,
+      "shrunk_score": 0.023
     },
     "4": {
       "n": 1,
-      "mean_score": 0.0,
-      "shrunk_score": 0.0
+      "mean_score": -0.184,
+      "shrunk_score": -0.061
     }
   },
   "by_length": {
     "under_25s": {
       "n": 4,
-      "mean_score": 0.0,
-      "shrunk_score": 0.0
+      "mean_score": -0.184,
+      "shrunk_score": -0.123
     },
     "25_40s": {
-      "n": 2,
-      "mean_score": 0.0,
-      "shrunk_score": 0.0
+      "n": 3,
+      "mean_score": 0.245,
+      "shrunk_score": 0.147
     }
   },
   "top_videos": [
+    {
+      "title": "The Great Bathtub Bubble Chase",
+      "theme": "bubble-bath-adventure",
+      "views": 1,
+      "avg_view_pct": 0.0,
+      "score": 1.102
+    },
     {
       "title": "Sandcastle Guard Duty",
       "theme": "sandcastle-guard",
       "views": 0,
       "avg_view_pct": 0.0,
-      "score": 0.0
+      "score": -0.184
     },
     {
       "title": "Leaf Pile Quest",
       "theme": "leaf-pile-quest",
       "views": 0,
       "avg_view_pct": 0.0,
-      "score": 0.0
+      "score": -0.184
     },
     {
       "title": "The Perfect Stick Quest",
       "theme": "creek-stick-quest",
       "views": 0,
       "avg_view_pct": 0.0,
-      "score": 0.0
+      "score": -0.184
     },
     {
       "title": "Sunbeam Shuffle",
       "theme": "balcony-sunbeam",
       "views": 0,
       "avg_view_pct": 0.0,
-      "score": 0.0
-    },
-    {
-      "title": "The Squeaky Sock Symphony",
-      "theme": "laundry-basket-fetch",
-      "views": 0,
-      "avg_view_pct": 0.0,
-      "score": 0.0
+      "score": -0.184
     }
   ],
   "bottom_videos": [
@@ -113,21 +118,21 @@
       "theme": "balcony-sunbeam",
       "views": 0,
       "avg_view_pct": 0.0,
-      "score": 0.0
+      "score": -0.184
     },
     {
       "title": "The Squeaky Sock Symphony",
       "theme": "laundry-basket-fetch",
       "views": 0,
       "avg_view_pct": 0.0,
-      "score": 0.0
+      "score": -0.184
     },
     {
       "title": "Butterfly Chase and the Toppled Pot",
       "theme": "butterfly-chase",
       "views": 0,
       "avg_view_pct": 0.0,
-      "score": 0.0
+      "score": -0.184
     }
   ]
 }
