@@ -195,7 +195,17 @@
     "art_style": "generated",
     "privacy": "public",
     "voice": "orpheus",
-    "made_by": "daily"
+    "made_by": "daily",
+    "metrics": {
+      "views": 0,
+      "avg_view_pct": 0.0,
+      "avg_view_s": 0.0,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "subs": 0,
+      "window": "2026-12-14..2026-12-17"
+    }
   },
   {
     "date": "2026-12-16",
@@ -270,6 +280,22 @@
     "main_set": "home",
     "n_panels": 5,
     "duration_s": 24.1,
+    "length_bucket": "under_25s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus",
+    "made_by": "daily"
+  },
+  {
+    "date": "2026-12-21",
+    "video_id": "DmTDs5KUjdA",
+    "title": "Cart Chase Chaos",
+    "theme": "grocery-cart-chase",
+    "idea": "I chase a runaway grocery cart down the store aisles while Crumbs topples cans",
+    "main_set": "home",
+    "n_panels": 5,
+    "duration_s": 21.3,
     "length_bucket": "under_25s",
     "selection_mode": "invented",
     "art_style": "generated",
