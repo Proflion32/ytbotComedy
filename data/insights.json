@@ -1,125 +1,130 @@
 {
-  "updated": "2026-12-20",
-  "n_scored": 8,
+  "updated": "2026-12-22",
+  "n_scored": 9,
   "window_days": 4,
   "by_theme": {
     "sandcastle-guard": {
       "n": 1,
-      "mean_score": -0.17,
-      "shrunk_score": -0.057
+      "mean_score": -0.364,
+      "shrunk_score": -0.121
     },
     "leaf-pile-quest": {
       "n": 1,
-      "mean_score": -0.17,
-      "shrunk_score": -0.057
+      "mean_score": -0.364,
+      "shrunk_score": -0.121
     },
     "creek-stick-quest": {
       "n": 1,
-      "mean_score": -0.17,
-      "shrunk_score": -0.057
+      "mean_score": -0.364,
+      "shrunk_score": -0.121
     },
     "balcony-sunbeam": {
       "n": 1,
-      "mean_score": -0.17,
-      "shrunk_score": -0.057
+      "mean_score": -0.364,
+      "shrunk_score": -0.121
     },
     "laundry-basket-fetch": {
       "n": 1,
-      "mean_score": -0.17,
-      "shrunk_score": -0.057
+      "mean_score": -0.364,
+      "shrunk_score": -0.121
     },
     "butterfly-chase": {
       "n": 1,
-      "mean_score": -0.17,
-      "shrunk_score": -0.057
+      "mean_score": -0.364,
+      "shrunk_score": -0.121
     },
     "bubble-bath-adventure": {
       "n": 1,
-      "mean_score": 1.191,
-      "shrunk_score": 0.397
+      "mean_score": 0.718,
+      "shrunk_score": 0.239
     },
     "rolling-pin-chase": {
       "n": 1,
-      "mean_score": -0.17,
-      "shrunk_score": -0.057
+      "mean_score": -0.364,
+      "shrunk_score": -0.121
+    },
+    "pantry-treasure": {
+      "n": 1,
+      "mean_score": 1.832,
+      "shrunk_score": 0.611
     }
   },
   "by_setting": {
     "forest": {
       "n": 2,
-      "mean_score": -0.17,
-      "shrunk_score": -0.085
+      "mean_score": -0.364,
+      "shrunk_score": -0.182
     },
     "home": {
       "n": 5,
-      "mean_score": 0.102,
-      "shrunk_score": 0.073
+      "mean_score": -0.148,
+      "shrunk_score": -0.105
     },
     "kitchen": {
-      "n": 1,
-      "mean_score": -0.17,
-      "shrunk_score": -0.057
+      "n": 2,
+      "mean_score": 0.734,
+      "shrunk_score": 0.367
     }
   },
   "by_panels": {
     "5": {
-      "n": 7,
-      "mean_score": 0.024,
-      "shrunk_score": 0.019
+      "n": 8,
+      "mean_score": 0.046,
+      "shrunk_score": 0.037
     },
     "4": {
       "n": 1,
-      "mean_score": -0.17,
-      "shrunk_score": -0.057
+      "mean_score": -0.364,
+      "shrunk_score": -0.121
     }
   },
   "by_length": {
     "under_25s": {
-      "n": 5,
-      "mean_score": -0.17,
-      "shrunk_score": -0.121
+      "n": 6,
+      "mean_score": 0.002,
+      "shrunk_score": 0.002
     },
     "25_40s": {
       "n": 3,
-      "mean_score": 0.284,
-      "shrunk_score": 0.17
+      "mean_score": -0.003,
+      "shrunk_score": -0.002
     }
   },
   "top_videos": [
+    {
+      "title": "Pantry Treasure Hunt",
+      "theme": "pantry-treasure",
+      "views": 1,
+      "avg_view_pct": 65.7,
+      "score": 1.832
+    },
     {
       "title": "The Great Bathtub Bubble Chase",
       "theme": "bubble-bath-adventure",
       "views": 1,
       "avg_view_pct": 0.0,
-      "score": 1.191
+      "score": 0.718
     },
     {
       "title": "Sandcastle Guard Duty",
       "theme": "sandcastle-guard",
       "views": 0,
       "avg_view_pct": 0.0,
-      "score": -0.17
+      "score": -0.364
     },
     {
       "title": "Leaf Pile Quest",
       "theme": "leaf-pile-quest",
       "views": 0,
       "avg_view_pct": 0.0,
-      "score": -0.17
+      "score": -0.364
     },
     {
       "title": "The Perfect Stick Quest",
       "theme": "creek-stick-quest",
       "views": 0,
       "avg_view_pct": 0.0,
-      "score": -0.17
-    },
-    {
-      "title": "Sunbeam Shuffle",
-      "theme": "balcony-sunbeam",
-      "views": 0,
-      "avg_view_pct": 0.0,
-      "score": -0.17
+      "score": -0.364
     }
   ],
   "bottom_videos": [
@@ -128,21 +133,21 @@
       "theme": "laundry-basket-fetch",
       "views": 0,
       "avg_view_pct": 0.0,
-      "score": -0.17
+      "score": -0.364
     },
     {
       "title": "Butterfly Chase and the Toppled Pot",
       "theme": "butterfly-chase",
       "views": 0,
       "avg_view_pct": 0.0,
-      "score": -0.17
+      "score": -0.364
     },
     {
       "title": "Rolling Pin Run",
       "theme": "rolling-pin-chase",
       "views": 0,
       "avg_view_pct": 0.0,
-      "score": -0.17
+      "score": -0.364
     }
   ]
 }
