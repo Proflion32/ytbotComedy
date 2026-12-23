@@ -247,7 +247,17 @@
     "art_style": "generated",
     "privacy": "public",
     "voice": "orpheus",
-    "made_by": "daily"
+    "made_by": "daily",
+    "metrics": {
+      "views": 13,
+      "avg_view_pct": 53.9,
+      "avg_view_s": 15.0,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "subs": 0,
+      "window": "2026-12-17..2026-12-20"
+    }
   },
   {
     "date": "2026-12-18",
@@ -263,7 +273,17 @@
     "art_style": "generated",
     "privacy": "public",
     "voice": "orpheus",
-    "made_by": "daily"
+    "made_by": "daily",
+    "metrics": {
+      "views": 7,
+      "avg_view_pct": 19.7,
+      "avg_view_s": 5.0,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "subs": 0,
+      "window": "2026-12-17..2026-12-20"
+    }
   },
   {
     "date": "2026-12-19",
@@ -322,6 +342,22 @@
     "main_set": "home",
     "n_panels": 5,
     "duration_s": 33.4,
+    "length_bucket": "25_40s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus",
+    "made_by": "daily"
+  },
+  {
+    "date": "2026-12-23",
+    "video_id": "leDLRnEtB4Q",
+    "title": "Jingling Bell Hunt",
+    "theme": "jingle-bell-hunt",
+    "idea": "I hunt for the jingling bell hidden in the holiday tree",
+    "main_set": "forest",
+    "n_panels": 5,
+    "duration_s": 25.6,
     "length_bucket": "25_40s",
     "selection_mode": "invented",
     "art_style": "generated",
