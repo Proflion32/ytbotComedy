@@ -299,7 +299,17 @@
     "art_style": "generated",
     "privacy": "public",
     "voice": "orpheus",
-    "made_by": "daily"
+    "made_by": "daily",
+    "metrics": {
+      "views": 0,
+      "avg_view_pct": 0.0,
+      "avg_view_s": 0.0,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "subs": 0,
+      "window": "2026-12-18..2026-12-21"
+    }
   },
   {
     "date": "2026-12-20",
@@ -359,6 +369,22 @@
     "n_panels": 5,
     "duration_s": 25.6,
     "length_bucket": "25_40s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus",
+    "made_by": "daily"
+  },
+  {
+    "date": "2026-12-24",
+    "video_id": "ih2PqXmUdoU",
+    "title": "Bolt Hat Hijinks",
+    "theme": "garage-bolt-hunt",
+    "idea": "I hunt for the shiniest bolt in the garage, Crumbs topples cans",
+    "main_set": "home",
+    "n_panels": 5,
+    "duration_s": 24.3,
+    "length_bucket": "under_25s",
     "selection_mode": "invented",
     "art_style": "generated",
     "privacy": "public",
