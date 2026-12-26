@@ -416,5 +416,21 @@
     "privacy": "public",
     "voice": "orpheus",
     "made_by": "daily"
+  },
+  {
+    "date": "2026-12-26",
+    "video_id": "wltIUSQ-YHA",
+    "title": "Pillow Fort Pandemonium",
+    "theme": "pillow-fort-fun",
+    "idea": "I build a pillow fort in the living room, Crumbs topples cushions",
+    "main_set": "home",
+    "n_panels": 5,
+    "duration_s": 26.1,
+    "length_bucket": "25_40s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus",
+    "made_by": "daily"
   }
 ]
