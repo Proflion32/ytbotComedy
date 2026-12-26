@@ -351,7 +351,17 @@
     "art_style": "generated",
     "privacy": "public",
     "voice": "orpheus",
-    "made_by": "daily"
+    "made_by": "daily",
+    "metrics": {
+      "views": 0,
+      "avg_view_pct": 0.0,
+      "avg_view_s": 0.0,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "subs": 0,
+      "window": "2026-12-20..2026-12-23"
+    }
   },
   {
     "date": "2026-12-22",
@@ -427,6 +437,22 @@
     "n_panels": 5,
     "duration_s": 26.1,
     "length_bucket": "25_40s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus",
+    "made_by": "daily"
+  },
+  {
+    "date": "2026-12-27",
+    "video_id": "A1BqXYwHbsU",
+    "title": "Firefly Lantern Light",
+    "theme": "firefly-chase",
+    "idea": "I chase glowing fireflies in the yard while Crumbs knocks over lanterns",
+    "main_set": "home",
+    "n_panels": 5,
+    "duration_s": 24.4,
+    "length_bucket": "under_25s",
     "selection_mode": "invented",
     "art_style": "generated",
     "privacy": "public",
