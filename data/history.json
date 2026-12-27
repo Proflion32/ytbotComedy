@@ -458,5 +458,21 @@
     "privacy": "public",
     "voice": "orpheus",
     "made_by": "daily"
+  },
+  {
+    "date": "2026-12-28",
+    "video_id": "SVwGFrRBP7Y",
+    "title": "The Great Pumpkin Hayslide",
+    "theme": "pumpkin-patch-pursuit",
+    "idea": "I hunt the biggest pumpkin in the patch, Crumbs topples hay",
+    "main_set": "home",
+    "n_panels": 5,
+    "duration_s": 26.5,
+    "length_bucket": "25_40s",
+    "selection_mode": "invented",
+    "art_style": "generated",
+    "privacy": "public",
+    "voice": "orpheus",
+    "made_by": "daily"
   }
 ]
