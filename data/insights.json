@@ -1,133 +1,138 @@
 {
-  "updated": "2026-12-30",
-  "n_scored": 17,
+  "updated": "2026-12-31",
+  "n_scored": 18,
   "window_days": 4,
   "by_theme": {
     "sandcastle-guard": {
       "n": 1,
-      "mean_score": -0.357,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "leaf-pile-quest": {
       "n": 1,
-      "mean_score": -0.357,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "creek-stick-quest": {
       "n": 1,
-      "mean_score": -0.357,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "balcony-sunbeam": {
       "n": 1,
-      "mean_score": -0.357,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "laundry-basket-fetch": {
       "n": 1,
-      "mean_score": -0.357,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "butterfly-chase": {
       "n": 1,
-      "mean_score": -0.357,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "bubble-bath-adventure": {
       "n": 1,
-      "mean_score": 0.048,
-      "shrunk_score": 0.016
+      "mean_score": 0.07,
+      "shrunk_score": 0.023
     },
     "rolling-pin-chase": {
       "n": 1,
-      "mean_score": -0.357,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "pantry-treasure": {
       "n": 1,
-      "mean_score": 1.227,
-      "shrunk_score": 0.409
+      "mean_score": 1.277,
+      "shrunk_score": 0.426
     },
     "daisy-crown-quest": {
       "n": 1,
-      "mean_score": 2.154,
-      "shrunk_score": 0.718
+      "mean_score": 2.224,
+      "shrunk_score": 0.741
     },
     "attic-squeaky-ball": {
       "n": 1,
-      "mean_score": 1.213,
-      "shrunk_score": 0.404
+      "mean_score": 1.261,
+      "shrunk_score": 0.42
     },
     "popcorn-kernel-quest": {
       "n": 1,
-      "mean_score": -0.357,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "puddle-plunge-quest": {
       "n": 1,
-      "mean_score": -0.357,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "grocery-cart-chase": {
       "n": 1,
-      "mean_score": -0.357,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "hallway-bottle-chase": {
       "n": 1,
-      "mean_score": -0.357,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "jingle-bell-hunt": {
       "n": 1,
-      "mean_score": -0.357,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "garage-bolt-hunt": {
       "n": 1,
-      "mean_score": -0.357,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
+    },
+    "sock-chase-laundry": {
+      "n": 1,
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     }
   },
   "by_setting": {
     "forest": {
       "n": 3,
-      "mean_score": -0.357,
-      "shrunk_score": -0.214
+      "mean_score": -0.345,
+      "shrunk_score": -0.207
     },
     "home": {
-      "n": 12,
-      "mean_score": 0.017,
-      "shrunk_score": 0.014
+      "n": 13,
+      "mean_score": 0.008,
+      "shrunk_score": 0.007
     },
     "kitchen": {
       "n": 2,
-      "mean_score": 0.435,
-      "shrunk_score": 0.218
+      "mean_score": 0.466,
+      "shrunk_score": 0.233
     }
   },
   "by_panels": {
     "5": {
-      "n": 16,
-      "mean_score": 0.022,
-      "shrunk_score": 0.02
+      "n": 17,
+      "mean_score": 0.02,
+      "shrunk_score": 0.018
     },
     "4": {
       "n": 1,
-      "mean_score": -0.357,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     }
   },
   "by_length": {
     "under_25s": {
       "n": 10,
-      "mean_score": -0.199,
-      "shrunk_score": -0.165
+      "mean_score": -0.183,
+      "shrunk_score": -0.152
     },
     "25_40s": {
-      "n": 7,
-      "mean_score": 0.284,
-      "shrunk_score": 0.221
+      "n": 8,
+      "mean_score": 0.229,
+      "shrunk_score": 0.183
     }
   },
   "top_videos": [
@@ -136,58 +141,58 @@
       "theme": "daisy-crown-quest",
       "views": 13,
       "avg_view_pct": 53.9,
-      "score": 2.154
+      "score": 2.224
     },
     {
       "title": "Pantry Treasure Hunt",
       "theme": "pantry-treasure",
       "views": 1,
       "avg_view_pct": 65.7,
-      "score": 1.227
+      "score": 1.277
     },
     {
       "title": "Attic Squeak Hunt",
       "theme": "attic-squeaky-ball",
       "views": 7,
       "avg_view_pct": 19.7,
-      "score": 1.213
+      "score": 1.261
     },
     {
       "title": "The Great Bathtub Bubble Chase",
       "theme": "bubble-bath-adventure",
       "views": 1,
       "avg_view_pct": 0.0,
-      "score": 0.048
+      "score": 0.07
     },
     {
       "title": "Sandcastle Guard Duty",
       "theme": "sandcastle-guard",
       "views": 0,
       "avg_view_pct": 0.0,
-      "score": -0.357
+      "score": -0.345
     }
   ],
   "bottom_videos": [
-    {
-      "title": "The Slip\u2011N\u2011Slide Laundry Chase",
-      "theme": "hallway-bottle-chase",
-      "views": 0,
-      "avg_view_pct": 0.0,
-      "score": -0.357
-    },
     {
       "title": "Jingling Bell Hunt",
       "theme": "jingle-bell-hunt",
       "views": 0,
       "avg_view_pct": 0.0,
-      "score": -0.357
+      "score": -0.345
     },
     {
       "title": "Bolt Hat Hijinks",
       "theme": "garage-bolt-hunt",
       "views": 0,
       "avg_view_pct": 0.0,
-      "score": -0.357
+      "score": -0.345
+    },
+    {
+      "title": "The Sock Cape Caper",
+      "theme": "sock-chase-laundry",
+      "views": 0,
+      "avg_view_pct": 0.0,
+      "score": -0.345
     }
   ]
 }
