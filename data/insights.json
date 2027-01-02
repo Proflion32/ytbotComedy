@@ -1,148 +1,153 @@
 {
-  "updated": "2027-01-01",
-  "n_scored": 20,
+  "updated": "2027-01-02",
+  "n_scored": 21,
   "window_days": 4,
   "by_theme": {
     "sandcastle-guard": {
       "n": 1,
-      "mean_score": -0.356,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "leaf-pile-quest": {
       "n": 1,
-      "mean_score": -0.356,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "creek-stick-quest": {
       "n": 1,
-      "mean_score": -0.356,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "balcony-sunbeam": {
       "n": 1,
-      "mean_score": -0.356,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "laundry-basket-fetch": {
       "n": 1,
-      "mean_score": -0.356,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "butterfly-chase": {
       "n": 1,
-      "mean_score": -0.356,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "bubble-bath-adventure": {
       "n": 1,
-      "mean_score": 0.076,
-      "shrunk_score": 0.025
+      "mean_score": 0.095,
+      "shrunk_score": 0.032
     },
     "rolling-pin-chase": {
       "n": 1,
-      "mean_score": -0.356,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "pantry-treasure": {
       "n": 1,
-      "mean_score": 1.343,
-      "shrunk_score": 0.448
+      "mean_score": 1.387,
+      "shrunk_score": 0.462
     },
     "daisy-crown-quest": {
       "n": 1,
-      "mean_score": 2.329,
-      "shrunk_score": 0.776
+      "mean_score": 2.392,
+      "shrunk_score": 0.797
     },
     "attic-squeaky-ball": {
       "n": 1,
-      "mean_score": 1.32,
-      "shrunk_score": 0.44
+      "mean_score": 1.364,
+      "shrunk_score": 0.455
     },
     "popcorn-kernel-quest": {
       "n": 1,
-      "mean_score": -0.356,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "puddle-plunge-quest": {
       "n": 1,
-      "mean_score": -0.356,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "grocery-cart-chase": {
       "n": 1,
-      "mean_score": -0.356,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "hallway-bottle-chase": {
       "n": 1,
-      "mean_score": -0.356,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "jingle-bell-hunt": {
       "n": 1,
-      "mean_score": -0.356,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "garage-bolt-hunt": {
       "n": 1,
-      "mean_score": -0.356,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "sock-chase-laundry": {
       "n": 1,
-      "mean_score": -0.356,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "pillow-fort-fun": {
       "n": 1,
-      "mean_score": -0.356,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     },
     "firefly-chase": {
       "n": 1,
-      "mean_score": 0.267,
-      "shrunk_score": 0.089
+      "mean_score": 0.29,
+      "shrunk_score": 0.097
+    },
+    "pumpkin-patch-pursuit": {
+      "n": 1,
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     }
   },
   "by_setting": {
     "forest": {
       "n": 3,
-      "mean_score": -0.356,
-      "shrunk_score": -0.214
+      "mean_score": -0.345,
+      "shrunk_score": -0.207
     },
     "home": {
-      "n": 15,
-      "mean_score": 0.005,
-      "shrunk_score": 0.004
+      "n": 16,
+      "mean_score": 0.0,
+      "shrunk_score": 0.0
     },
     "kitchen": {
       "n": 2,
-      "mean_score": 0.493,
-      "shrunk_score": 0.247
+      "mean_score": 0.521,
+      "shrunk_score": 0.261
     }
   },
   "by_panels": {
     "5": {
-      "n": 19,
+      "n": 20,
       "mean_score": 0.018,
-      "shrunk_score": 0.017
+      "shrunk_score": 0.016
     },
     "4": {
       "n": 1,
-      "mean_score": -0.356,
-      "shrunk_score": -0.119
+      "mean_score": -0.345,
+      "shrunk_score": -0.115
     }
   },
   "by_length": {
     "under_25s": {
       "n": 11,
-      "mean_score": -0.145,
-      "shrunk_score": -0.123
+      "mean_score": -0.13,
+      "shrunk_score": -0.11
     },
     "25_40s": {
-      "n": 9,
-      "mean_score": 0.177,
-      "shrunk_score": 0.144
+      "n": 10,
+      "mean_score": 0.144,
+      "shrunk_score": 0.12
     }
   },
   "top_videos": [
@@ -151,58 +156,58 @@
       "theme": "daisy-crown-quest",
       "views": 13,
       "avg_view_pct": 53.9,
-      "score": 2.329
+      "score": 2.392
     },
     {
       "title": "Pantry Treasure Hunt",
       "theme": "pantry-treasure",
       "views": 1,
       "avg_view_pct": 65.7,
-      "score": 1.343
+      "score": 1.387
     },
     {
       "title": "Attic Squeak Hunt",
       "theme": "attic-squeaky-ball",
       "views": 7,
       "avg_view_pct": 19.7,
-      "score": 1.32
+      "score": 1.364
     },
     {
       "title": "Firefly Lantern Light",
       "theme": "firefly-chase",
       "views": 1,
       "avg_view_pct": 9.9,
-      "score": 0.267
+      "score": 0.29
     },
     {
       "title": "The Great Bathtub Bubble Chase",
       "theme": "bubble-bath-adventure",
       "views": 1,
       "avg_view_pct": 0.0,
-      "score": 0.076
+      "score": 0.095
     }
   ],
   "bottom_videos": [
-    {
-      "title": "Bolt Hat Hijinks",
-      "theme": "garage-bolt-hunt",
-      "views": 0,
-      "avg_view_pct": 0.0,
-      "score": -0.356
-    },
     {
       "title": "The Sock Cape Caper",
       "theme": "sock-chase-laundry",
       "views": 0,
       "avg_view_pct": 0.0,
-      "score": -0.356
+      "score": -0.345
     },
     {
       "title": "Pillow Fort Pandemonium",
       "theme": "pillow-fort-fun",
       "views": 0,
       "avg_view_pct": 0.0,
-      "score": -0.356
+      "score": -0.345
+    },
+    {
+      "title": "The Great Pumpkin Hayslide",
+      "theme": "pumpkin-patch-pursuit",
+      "views": 0,
+      "avg_view_pct": 0.0,
+      "score": -0.345
     }
   ]
 }
